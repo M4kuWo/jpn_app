@@ -17,10 +17,9 @@ routine), P3 (blocked or parked; check the blocker first).
 
 ## P0
 
-- [ ] **Brief's first task: technical direction for user review.** Inventory,
-  first vertical slice, simple data model, mobile/web architecture comparison
-  with recommendation, and the first small implementation step. No
-  scaffolding before the user approves the direction.
+- [ ] **Step 1: domain core.** Vite + React + TS + Vitest project; domain types,
+  simple scheduler behind `Scheduler`, single review queue, unit tests. See
+  `docs/technical-direction.md` section 5.
 
 ## P1
 
@@ -30,6 +29,9 @@ routine), P3 (blocked or parked; check the blocker first).
   `docs/conventions/content.md`).
 - [ ] **Phase 1 vertical slice.** One complete practical lesson through to a
   saved, noted, reviewed item available on mobile and web. Blocked on P0.
+
+- [ ] **Find a fluent Japanese reviewer (user).** Until then all Japanese stays
+  `placeholder`/`unreviewed`. Biggest content risk; see log 2026-10-13.
 
 ## P2
 

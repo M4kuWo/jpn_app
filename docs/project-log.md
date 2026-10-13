@@ -36,3 +36,21 @@ sub-agent; ~7-8% on full reads; ~0.5-0.7% of a weekly limit per measurement
 agent) for problems the docs say are gone. Adding them later is a small
 edit. The user asked for a reminder to re-test: TODO P2 "Re-evaluate the
 methodology parts left out on 2026-10-13".
+
+## 2026-10-13 -- Technical direction proposed (not yet approved)
+
+Wrote `docs/technical-direction.md`: inventory (no Xcode/Android SDK on the
+machine), first vertical slice ("Ordering at a café"), TypeScript data model
+(one item, many contexts; review state per learner+item+skill; append-only
+review log so the scheduler can later move to FSRS), architecture comparison
+(PWA vs Expo vs Capacitor vs Flutter, recommending a PWA with a framework-free
+`src/domain/` layer), and first step (domain core + simple scheduler + tests).
+Vision recommendations were given in chat. Awaiting the user's decision.
+
+## 2026-10-13 -- Technical direction approved: PWA first, native later
+
+User approved `docs/technical-direction.md`. They use Android and want native
+iOS + Android apps eventually, but accept web-first now with a later port.
+Android Chrome supports installable PWAs and persistent storage well, so the
+iOS storage caveat matters only once iPhone users are targeted. The user will
+look for a fluent Japanese reviewer; until then content stays placeholder.

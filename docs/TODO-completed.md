@@ -2,3 +2,10 @@
 
 Full original text of items closed in `docs/TODO.md`. History, not a task
 queue, and not startup reading.
+
+## Brief's first task: technical direction (closed 2026-10-13)
+
+Inventory, first vertical slice, data model, architecture comparison and first
+step, written in `docs/technical-direction.md` and approved. Follow-ups are
+live in `docs/TODO.md`: Step 1 domain core (P0), reviewer search (P1),
+Phase 0 deliverables and Phase 1 slice (P1).
