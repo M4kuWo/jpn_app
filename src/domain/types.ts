@@ -1,0 +1,183 @@
+// Core data model. See docs/technical-direction.md section 3.
+// Key idea: one item, many contexts. Lessons, decks and saved lists point at
+// items by id; review state is per (learner, item, skill), so there is one queue.
+
+// ---- App-authored content ----
+
+export type ReviewStatus = 'placeholder' | 'unreviewed' | 'reviewed'
+
+// Attached to every piece of app-authored content.
+export type ContentMeta = {
+  source: string // 'original', 'JMdict', ...
+  license?: string
+  level?: string
+  reviewStatus: ReviewStatus
+  reviewedBy?: string
+  generatedBy?: { tool: string; prompt?: string; date: string } // AI-made content
+}
+
+export type RegisterLabel =
+  | 'polite'
+  | 'honorific'
+  | 'humble'
+  | 'neutral'
+  | 'casual'
+  | 'slang'
+  | 'rude'
+  | 'written'
+  | 'spoken'
+  | 'dated'
+  | 'regional'
+  | 'online'
+
+export type ItemKind = 'vocab' | 'kanji' | 'grammar' | 'kana'
+
+export type VocabEntry = {
+  id: string
+  kind: 'vocab'
+  writings: { text: string; common: boolean }[]
+  readings: { kana: string; pitchAccent?: number }[] // pitchAccent: downstep mora index
+  senses: {
+    glosses: string[]
+    partOfSpeech: string[]
+    register: RegisterLabel[]
+    usageNote?: string
+  }[]
+  kanjiIds: string[]
+  exampleIds: string[]
+  meta: ContentMeta
+}
+
+export type Kanji = {
+  id: string
+  kind: 'kanji'
+  character: string
+  onReadings: string[]
+  kunReadings: string[]
+  meanings: string[]
+  vocabIds: string[]
+  meta: ContentMeta
+}
+
+export type GrammarPoint = {
+  id: string
+  kind: 'grammar'
+  title: string
+  pattern: string
+  explanation: string
+  register: RegisterLabel[]
+  exampleIds: string[]
+  meta: ContentMeta
+}
+
+export type KanaChar = {
+  id: string
+  kind: 'kana'
+  character: string
+  romaji: string
+  script: 'hiragana' | 'katakana'
+  meta: ContentMeta
+}
+
+export type LearningItem = VocabEntry | Kanji | GrammarPoint | KanaChar
+
+export type Example = {
+  id: string
+  // Each segment can carry furigana and link to the item it represents (tap target).
+  segments: { text: string; reading?: string; itemId?: string }[]
+  translation: string
+  context?: { speaker: string; listener: string; situation: string }
+  register: RegisterLabel[]
+  audioId?: string
+  meta: ContentMeta
+}
+
+export type Audio = {
+  id: string
+  uri: string
+  voice: string
+  synthetic: boolean // synthetic audio must always be labeled as such
+  meta: ContentMeta
+}
+
+export type LessonStep =
+  | { type: 'dialogue'; exampleIds: string[] }
+  | { type: 'explanation'; grammarId: string }
+  | { type: 'practice'; itemIds: string[] }
+  | { type: 'listening'; exampleIds: string[] }
+  | { type: 'production'; prompt: string; acceptedAnswers: string[] }
+
+export type Lesson = {
+  id: string
+  canDo: string // "I can order a drink and ask the price"
+  steps: LessonStep[]
+  itemIds: string[]
+  meta: ContentMeta
+}
+
+// ---- Learner-owned data (never mixed with app-authored facts) ----
+
+export type Learner = {
+  id: string
+  goal: 'travel' | 'reading' | 'work' | 'jlpt' | 'custom'
+  level: string
+  dailyReviewTarget: number
+  display: { script: 'kana' | 'kanjiFurigana' | 'gradual'; romaji: boolean }
+}
+
+export type SavedItem = {
+  learnerId: string
+  itemId: string
+  savedAt: string
+  tags: string[]
+  sourceContext?: {
+    type: 'lesson' | 'reading' | 'dictionary'
+    refId: string
+    exampleId?: string
+  }
+}
+
+export type LearnerNote = {
+  id: string
+  learnerId: string
+  itemId: string
+  kind: 'note' | 'mnemonic'
+  text: string
+  updatedAt: string
+}
+
+export type Skill = 'meaning' | 'reading' | 'listening' | 'production'
+
+export type Deck = {
+  id: string
+  learnerId: string
+  name: string
+  goal?: string
+  itemIds: string[] // references, never copies
+  skills: Skill[] // which skills this deck practises
+}
+
+// ---- Review ----
+
+export type Grade = 'again' | 'hard' | 'good' | 'easy'
+
+// One row per learner + item + skill. `schedulerData` belongs to whichever
+// scheduler created it; `schedulerId` says which one, so we can migrate later.
+export type ReviewState = {
+  learnerId: string
+  itemId: string
+  skill: Skill
+  due: string // ISO timestamp
+  schedulerId: string
+  schedulerData: unknown
+}
+
+// Append-only. Keeping every answer lets a future scheduler (e.g. FSRS)
+// be fitted from real history.
+export type ReviewLog = {
+  learnerId: string
+  itemId: string
+  skill: Skill
+  reviewedAt: string
+  grade: Grade
+}

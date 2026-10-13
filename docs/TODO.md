@@ -17,9 +17,10 @@ routine), P3 (blocked or parked; check the blocker first).
 
 ## P0
 
-- [ ] **Step 1: domain core.** Vite + React + TS + Vitest project; domain types,
-  simple scheduler behind `Scheduler`, single review queue, unit tests. See
-  `docs/technical-direction.md` section 5.
+- [x] **Step 1: domain core.** Done 2026-10-13; see `docs/TODO-completed.md`.
+- [ ] **Step 2 (proposed): local storage + backup.** Save learners, saved items,
+  notes, decks, review states and logs in IndexedDB (Dexie); JSON
+  export/import with tests. Awaiting user go-ahead.
 
 ## P1
 

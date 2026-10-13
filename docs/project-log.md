@@ -54,3 +54,20 @@ iOS + Android apps eventually, but accept web-first now with a later port.
 Android Chrome supports installable PWAs and persistent storage well, so the
 iOS storage caveat matters only once iPhone users are targeted. The user will
 look for a fluent Japanese reviewer; until then content stays placeholder.
+
+## 2026-10-13 -- Step 1: domain core built
+
+Added the project setup (Vite 8.3.4, React 19.3, TypeScript 7.0.2, Vitest
+5.0.4; versions pinned exactly) and a placeholder screen. `src/domain/`:
+- `types.ts`: the data model from `docs/technical-direction.md`, plus
+  `KanaChar` and `schedulerId` on `ReviewState` (records which scheduler owns
+  the row so a later switch to FSRS can be detected and migrated).
+- `scheduler.ts`: `Scheduler` interface and `ladderScheduler` (new = due now;
+  good steps 1,3,7,16,35,75,150 days; easy skips a step; hard repeats;
+  again = retry in 10 min and restart the ladder).
+- `reviewQueue.ts`: `missingReviewStates` (one row per learner+item+skill,
+  whatever adds the item), `getDueReviews` (single queue; decks are filters),
+  `applyReview` (returns updated row + log entry; refuses a different
+  scheduler's state).
+Verified: `npm test` 10/10 passing, `npm run typecheck` clean,
+`npm run build` succeeds.
