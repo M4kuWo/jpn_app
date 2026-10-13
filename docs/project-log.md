@@ -1,0 +1,38 @@
+# Project log
+
+Append-only history. One dated entry per real change or decision:
+`## YYYY-MM-DD -- short title`, then what changed, why, and what was
+verified. Never rewrite an old entry; correct it in a new one.
+
+## 2026-10-13 -- Repo initialized with the lean context methodology
+
+Started from an empty directory. Ran `git init`, copied the product brief
+(from `~/Downloads/Japanese_Learning_App_Project_Brief.md`) to
+`docs/product-brief.md`, and applied the lean-context-methodology skill.
+
+**Step 0 (assumption check):** Claude Code 2.1.296 (methodology validated on
+2.1.283-2.1.288). `check_assumptions.py` was INCONCLUSIVE (no transcripts
+yet), so decisions rest on current Claude Code docs:
+- A1 (CLAUDE.md fully injected each session): holds -> short CLAUDE.md +
+  routing table.
+- A2 (sub-agents get a stale startup copy): docs say sub-agents load
+  CLAUDE.md from disk at spawn -> re-read rule **left out**.
+- A3 (large outputs truncated): unverified -> `scripts/read_full.py` copied
+  but **optional**; no large must-read-in-full files exist yet.
+- A4 (transcripts parse): unverified -> measurement kit **left out**.
+- A5 (no native lazy rules): no longer holds; `.claude/rules/*.md` with
+  `paths:` frontmatter load on matching file access -> used for code-area
+  rules (none yet); routing table kept for task kinds not tied to paths.
+- A6 (instruction edits blocked): root CLAUDE.md is directly editable;
+  `.claude/` writes are gated -> edit scripts **left out**.
+
+**Created:** `CLAUDE.md` (universal rules from the brief + methodology
+process rules + routing table), `docs/conventions/content.md` (seeded from
+the brief's content/register/rights sections), `docs/TODO.md`,
+`docs/TODO-completed.md`, this log, `scripts/read_full.py`.
+
+**Why leave parts out:** they add per-task cost (CLAUDE.md size per
+sub-agent; ~7-8% on full reads; ~0.5-0.7% of a weekly limit per measurement
+agent) for problems the docs say are gone. Adding them later is a small
+edit. The user asked for a reminder to re-test: TODO P2 "Re-evaluate the
+methodology parts left out on 2026-10-13".
