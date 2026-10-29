@@ -71,3 +71,27 @@ Added the project setup (Vite 8.3.4, React 19.3, TypeScript 7.0.2, Vitest
   scheduler's state).
 Verified: `npm test` 10/10 passing, `npm run typecheck` clean,
 `npm run build` succeeds.
+
+## 2026-10-29 -- Step 2: local storage and JSON backup
+
+Added `dexie` 4.4.6 and dev-only `fake-indexeddb` 6.2.5 (in-memory IndexedDB
+for tests). The newest releases (4.4.7, 6.2.6) were under two weeks old, so
+slightly older ones were pinned. `fsevents` (optional macOS watcher used by
+Vite) wants an install script; left blocked, not needed.
+
+- `src/storage/db.ts`: schema v1 for learners, savedItems, notes, decks,
+  reviewStates (key learner+item+skill, index learner+due), reviewLogs
+  (auto id); `requestPersistentStorage()`.
+- `src/storage/learnerStore.ts`: `saveItem` (merges tags, keeps the first
+  source context, adds missing review cards in the same transaction),
+  `putNote`, `getNotesForItem`, `saveDeck`, `loadDueReviews`, `recordReview`.
+- `src/storage/backup.ts`: `exportLearnerData`, `parseBackup` (format,
+  version, required fields, every record belongs to the file's learner),
+  `importLearnerData`, which **replaces** that learner's data atomically and
+  leaves other learners alone. No merge yet; the UI must warn before import.
+Verified: `npm test` 21/21, typecheck clean, build succeeds. A deliberate
+break (import not clearing old data) made the import test fail as expected.
+
+**Correction to the Step 1 entry:** it said versions were "pinned exactly",
+but `package.json` used `^` ranges (only the lockfile was exact). All
+versions in `package.json` are now exact.

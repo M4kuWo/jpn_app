@@ -15,3 +15,10 @@ Phase 0 deliverables and Phase 1 slice (P1).
 Vite + React + TS + Vitest project; domain types, simple scheduler behind
 `Scheduler`, single review queue, unit tests (`docs/technical-direction.md`
 section 5). Follow-up: Step 2 storage + backup (P0 in `docs/TODO.md`).
+
+## Step 2: local storage + backup (closed 2026-10-29)
+
+IndexedDB via Dexie for learner-owned data; store operations; JSON
+export/import with validation; tests. Follow-ups: merge-on-import arrives with
+sync (not yet a TODO item; Phase 1 slice covers "available on mobile and web");
+Step 3 first screens (P0 in `docs/TODO.md`).

@@ -18,9 +18,10 @@ routine), P3 (blocked or parked; check the blocker first).
 ## P0
 
 - [x] **Step 1: domain core.** Done 2026-10-13; see `docs/TODO-completed.md`.
-- [ ] **Step 2 (proposed): local storage + backup.** Save learners, saved items,
-  notes, decks, review states and logs in IndexedDB (Dexie); JSON
-  export/import with tests. Awaiting user go-ahead.
+- [x] **Step 2: local storage + backup.** Done 2026-10-29; see `docs/TODO-completed.md`.
+- [ ] **Step 3 (proposed): first screens.** Dictionary search → entry → save,
+  tag, note, on a tiny placeholder dataset; romaji input via WanaKana.
+  Awaiting user go-ahead.
 
 ## P1
 
