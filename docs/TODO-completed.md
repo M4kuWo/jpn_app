@@ -29,3 +29,11 @@ Dictionary search (kanji, kana, romaji, English) → entry → save with tags �
 learner notes, on a 10-word placeholder dataset. Follow-ups: review and
 backup screens (Step 4, P0); real dictionary data (JMdict subset, licensing
 check) is still part of Phase 1 in `docs/TODO.md`.
+
+## Step 4: review and backup screens (closed 2026-10-30)
+
+Review session (meaning, reading, listening, production prompts; device TTS
+labelled synthetic; grades show next interval; keyboard shortcuts; session
+capped at the daily target) and backup screen (export download; import with
+preview, replace warning, and readable errors). Follow-ups: Step 5 café
+lesson (P0); phone test (P0, user).

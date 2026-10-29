@@ -43,6 +43,16 @@ body {
 
 .app { max-width: 640px; margin: 0 auto; padding: 16px; }
 h1 { font-size: 1.1rem; color: var(--muted); margin: 0 0 12px; }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+button.tab {
+  background: none;
+  color: var(--muted);
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  padding: 10px 12px;
+}
+button.tab.active { color: var(--text); border-bottom-color: var(--accent); }
 h2 { font-size: 2.2rem; margin: 8px 0 0; }
 h3 { font-size: 1rem; margin: 0 0 8px; }
 
@@ -117,3 +127,26 @@ button.link { background: none; color: var(--accent); padding: 4px 0; }
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
 }
+
+button.secondary { background: var(--chip); color: var(--text); }
+button.wide { width: 100%; margin-top: 16px; }
+.row.center { justify-content: center; align-items: center; }
+.center-text { text-align: center; }
+h2.small { font-size: 1.2rem; }
+
+.review-card { text-align: center; min-height: 220px; }
+.headword.big { font-size: 3rem; margin: 8px 0; }
+.reading.big { font-size: 1.6rem; }
+.card-word .reading { margin: 0; }
+.answer { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 12px; }
+.answer > * + * { margin-top: 12px; }
+.card-meaning .gloss { font-size: 1.2rem; margin: 0; }
+
+.grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+button.grade { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; }
+button.grade small { opacity: 0.8; font-size: 0.75rem; }
+button.grade.again { background: #8a2e28; color: #fff; }
+button.grade.hard { background: var(--chip); color: var(--text); }
+
+.confirm { margin-top: 12px; }
+.panel > button + .muted, .panel input[type="file"] { margin-top: 8px; display: block; }

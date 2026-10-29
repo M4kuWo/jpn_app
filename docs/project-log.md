@@ -119,3 +119,32 @@ Verified: `npm test` 28/28, typecheck clean, build succeeds. In Chrome:
 searched koohii and coffee, opened the entry, saved with two tags, added a
 note; after a reload the note, saved item and its two review cards were still
 in IndexedDB. Test database deleted afterwards. Not yet tested on a phone.
+
+## 2026-10-30 -- Step 4: review and backup screens
+
+- Tabs: Dictionary / Review (n due) / Backup.
+- `src/ui/ReviewScreen.tsx`: loads due cards, capped at the learner's
+  `dailyReviewTarget` so a backlog never appears as one wall; "Check again"
+  afterwards. Prompts per skill: meaning (word + reading), reading (word only),
+  listening (auto-plays, Play / Slower), production (meaning → Japanese).
+  Reveal, then Again / Hard / Good / Easy, each showing its next interval.
+  Desktop keys: Space/Enter reveal, 1-4 grade.
+- `src/ui/speech.ts`: device text-to-speech, prefers an on-device Japanese
+  voice, speaks the kana reading (TTS can misread kanji), always labelled
+  "Synthetic voice · unreviewed"; warns with Android install steps if no
+  Japanese voice exists.
+- `src/ui/BackupScreen.tsx`: device summary; export downloads
+  `jpn-app-backup-YYYY-MM-DD.json`; import parses first, shows file vs device
+  summaries and a replace warning, imports only on an explicit button press
+  (no browser dialogs). Rejects backups for another learner id.
+- `src/ui/format.ts`: interval, backup-summary and file-name helpers.
+- Fix found in browser testing: saving a word didn't refresh the Review
+  count until a tab change; the entry screen now triggers a refresh.
+Verified: `npm test` 32/32, typecheck clean, build succeeds. In Chrome: saved
+水, reviewed its listening card (Space, then key 3) and meaning card
+(Again), saw "Session done"; Chrome has Japanese voices. Import of a
+generated test backup showed preview + warning and replaced the data; a bad
+file showed "Invalid backup: this is not a backup from this app". Export was
+not clicked in the browser (it downloads into the user's Downloads folder);
+it is covered by the storage tests. Test database deleted afterwards.
+Known quirk: for a brand-new card "Hard" and "Good" both give 1 day.

@@ -4,12 +4,12 @@ import type { LearnerNote, SavedItem } from '../domain/types'
 import { getNotesForItem, putNote, saveItem } from '../storage/learnerStore'
 import { appDb, localLearnerId, newId, scheduler } from './appDb'
 
-type Props = { entryId: string; onBack: () => void }
+type Props = { entryId: string; onBack: () => void; onSaved: () => void }
 
 const parseTags = (text: string) =>
   text.split(',').map((t) => t.trim()).filter(Boolean)
 
-export const EntryScreen = ({ entryId, onBack }: Props) => {
+export const EntryScreen = ({ entryId, onBack, onSaved }: Props) => {
   const entry = findEntry(entryId)
   const [saved, setSaved] = useState<SavedItem | undefined>()
   const [notes, setNotes] = useState<LearnerNote[]>([])
@@ -44,6 +44,7 @@ export const EntryScreen = ({ entryId, onBack }: Props) => {
     )
     setTagText('')
     await reload()
+    onSaved()
   }
 
   const handleAddNote = async () => {
