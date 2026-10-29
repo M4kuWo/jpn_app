@@ -22,3 +22,10 @@ IndexedDB via Dexie for learner-owned data; store operations; JSON
 export/import with validation; tests. Follow-ups: merge-on-import arrives with
 sync (not yet a TODO item; Phase 1 slice covers "available on mobile and web");
 Step 3 first screens (P0 in `docs/TODO.md`).
+
+## Step 3: first screens (closed 2026-10-29)
+
+Dictionary search (kanji, kana, romaji, English) → entry → save with tags →
+learner notes, on a 10-word placeholder dataset. Follow-ups: review and
+backup screens (Step 4, P0); real dictionary data (JMdict subset, licensing
+check) is still part of Phase 1 in `docs/TODO.md`.

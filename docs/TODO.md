@@ -19,8 +19,10 @@ routine), P3 (blocked or parked; check the blocker first).
 
 - [x] **Step 1: domain core.** Done 2026-10-13; see `docs/TODO-completed.md`.
 - [x] **Step 2: local storage + backup.** Done 2026-10-29; see `docs/TODO-completed.md`.
-- [ ] **Step 3 (proposed): first screens.** Dictionary search → entry → save,
-  tag, note, on a tiny placeholder dataset; romaji input via WanaKana.
+- [x] **Step 3: first screens.** Done 2026-10-29; see `docs/TODO-completed.md`.
+- [ ] **Step 4 (proposed): review screen.** Work through due cards (meaning and
+  listening prompts with placeholder TTS), grade again/hard/good/easy; plus
+  a backup screen (export file, import with a replace warning).
   Awaiting user go-ahead.
 
 ## P1

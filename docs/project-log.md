@@ -95,3 +95,27 @@ break (import not clearing old data) made the import test fail as expected.
 **Correction to the Step 1 entry:** it said versions were "pinned exactly",
 but `package.json` used `^` ranges (only the lockfile was exact). All
 versions in `package.json` are now exact.
+
+## 2026-10-29 -- Step 3: dictionary search and entry screens
+
+Added `wanakana` 5.3.1 (MIT; romaji/kana conversion).
+- `src/domain/dictionarySearch.ts`: `searchDictionary` ranks exact > prefix /
+  whole word > contains across spelling, kana, romaji and English.
+  `matchKey` normalizes for matching only: katakana → hiragana, ー expanded to
+  the preceding vowel, and o-row + う folded to お, so コーヒー, こーひー,
+  koohii, kouhii and ko-hi- all match. (WanaKana alone gave こうひい for
+  コーヒー but こおひい for koohii, and keeps ー in hiragana; the first tests
+  failed on exactly this.)
+- `src/content/placeholderDictionary.ts`: 10 café-slice words, all
+  `reviewStatus: 'placeholder'`, written by Claude, NOT reviewed.
+- `src/ui/`: search screen, entry screen (placeholder warning, senses,
+  register chips, save with tags, separate "Your notes" panel labelled as
+  personal, not dictionary facts), `appDb.ts` (single local learner until
+  onboarding; `newId` fallback because crypto.randomUUID needs HTTPS and the
+  phone dev URL is plain HTTP). Japanese text has lang="ja" so phones use
+  Japanese glyph shapes. Light/dark styles. `npm run dev:phone` serves on
+  the local network.
+Verified: `npm test` 28/28, typecheck clean, build succeeds. In Chrome:
+searched koohii and coffee, opened the entry, saved with two tags, added a
+note; after a reload the note, saved item and its two review cards were still
+in IndexedDB. Test database deleted afterwards. Not yet tested on a phone.

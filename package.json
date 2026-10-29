@@ -8,12 +8,14 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "dev:phone": "vite --host"
   },
   "dependencies": {
     "dexie": "4.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "wanakana": "5.3.1"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
