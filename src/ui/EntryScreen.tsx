@@ -66,7 +66,7 @@ export const EntryScreen = ({ entryId, onBack, onSaved }: Props) => {
       <button className="link" onClick={onBack}>← Search</button>
 
       <header className="entry-header">
-        <h2 lang="ja">{entry.writings.map((w) => w.text).join('・')}</h2>
+        <h2 className="learn" lang="ja">{entry.writings.map((w) => w.text).join('・')}</h2>
         {/* Kana-only words (コーヒー) don't need their reading repeated. */}
         {entry.readings.some((r) => !entry.writings.some((w) => w.text === r.kana)) && (
           <p className="reading" lang="ja">{entry.readings.map((r) => r.kana).join('・')}</p>

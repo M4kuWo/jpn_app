@@ -19,10 +19,12 @@ routine), P3 (blocked or parked; check the blocker first).
 
 - [x] **Steps 1-4 (domain, storage, dictionary screens, review/backup).** Done
   2026-10-13 to 10-30; see `docs/TODO-completed.md`.
-- [ ] **T1: Kana trainer.** Chart, quizzes in every input type, look-alike
-  drills, stats; first piece of the design system. Requirements:
-  `docs/tools-track.md`. Kana data is kind 1 (rule-generated): cite the
-  reference for the kana set. Awaiting user go-ahead.
+- [x] **T1a: design system, settings, kana data and chart.** Done 2026-11-06;
+  see `docs/TODO-completed.md`.
+- [ ] **T1b: Kana quizzes.** Multiple choice with look-alike distractors
+  (look-alike groups need a cited source or must be derived, e.g. from
+  KanjiVG stroke data), typed romaji, listening; per-kana stats; focus on
+  weak kana. Hand-drawing comes with T5.
 - [ ] **Try the app on the Android phone (user).** `npm run dev:phone`, open the
   Network URL in Chrome on the same Wi-Fi. Never tested on a phone yet.
 
@@ -30,8 +32,8 @@ routine), P3 (blocked or parked; check the blocker first).
 
 Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
 
-- [ ] **Design system pass.** Pleasant UI is a requirement: tokens, type scale,
-  light/dark, motion, Japanese typography. Start with T1.
+- [ ] **Design system, continued.** Tokens, light/dark and fonts are in
+  (T1a); still to do: motion, empty states, a home screen.
 - [ ] **T2: Real dictionary data.** JMdict + KANJIDIC2 (+ KRADFILE); confirm
   licence versions; compact format loaded into IndexedDB. Content-model work
   from the 2026-11-05 review: `origin` field on content, licence required for

@@ -37,3 +37,10 @@ labelled synthetic; grades show next interval; keyboard shortcuts; session
 capped at the daily target) and backup screen (export download; import with
 preview, replace warning, and readable errors). Follow-ups: Step 5 café
 lesson (P0); phone test (P0, user).
+
+## T1a: design system, settings, kana data and chart (closed 2026-11-06)
+
+Playful tokens (light/dark/system), self-hosted fonts with a learning-font
+setting (5 typefaces), bottom navigation, Settings (theme, font, backup),
+rule-generated kana data with tests, interactive kana chart. Follow-ups:
+T1b kana quizzes (P0); design system continued (P1).

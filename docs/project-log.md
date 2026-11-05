@@ -213,3 +213,36 @@ correct/wrong are coloured, with icons. Added C2 light, C2 dark and a
 three-typeface comparison to the canvas. The user's browser showed the canvas
 empty while it rendered in Claude's Chrome tab after ~10-15 s; not resolved,
 screenshots shared instead. Recorded in `docs/tools-track.md` "Visual design".
+
+## 2026-11-06 -- T1a: design system, font setting, kana chart
+
+User asked for a font setting with several distinct options. Built:
+- **Design tokens** (`src/styles.css`): playful palette, light and dark;
+  dark follows the system unless Settings picks Light/Dark (`data-theme` on
+  <html>). Correct/wrong colours are tokens, never decoration.
+- **Fonts** (`src/ui/fonts.ts`), self-hosted via Fontsource (all OFL, pinned,
+  >2 weeks old): Nunito for UI; learning font chosen in Settings from
+  Textbook (Klee One, default), Print sans (Noto Sans JP), Print serif (Noto
+  Serif JP), Rounded (M PLUS Rounded 1c), Handwritten (Yomogi). Elements
+  showing characters being learned use class `learn`. Ordinary Japanese UI
+  text uses the device's own Japanese font. First build put every font's
+  @font-face CSS in the bundle: 255 kB gzipped CSS. Now only Nunito + Klee
+  One load at startup (48 kB); the others load when selected or when
+  Settings previews them. Each font is used at its one loaded weight.
+- **Learner settings**: `display.theme` and `display.learnFont` (optional,
+  so older profiles and backups stay valid).
+- **Kana data** (`src/domain/kana.ts`, content kind 1): 46 basic, 25
+  dakuten/handakuten, 33 combinations; katakana derived by Unicode offset;
+  display romaji = modified Hepburn; typed answers also accept Kunrei-shiki
+  and Nihon-shiki spellings. Tests check every kana's katakana and romaji
+  against WanaKana. Added `ContentOrigin` type; kana carry `origin: 'rule'`.
+  Look-alike groups were deliberately left for T1b: they need a source.
+- **Screens**: bottom nav (Kana, Dictionary, Review, Settings); kana chart
+  (hiragana/katakana, romaji toggle, tap to hear); Settings (theme, font
+  previews, backup moved here). Screens now scroll to top when opened.
+Verified: `npm test` 46/46, typecheck clean, build succeeds. In Chrome: dark
+(system) and light themes, katakana chart, all five font previews, choosing a
+font persists across reload, dictionary restyled. Fixed during the check:
+section title with standalone ゛/゜ rendered as specks; Settings opened
+scrolled down; bottom bar stretched full width on desktop. Test database
+deleted afterwards. Not yet tried on a phone.

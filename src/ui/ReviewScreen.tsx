@@ -28,7 +28,7 @@ const Headword = ({ entry, showReading }: { entry: VocabEntry; showReading: bool
     {showReading && reading(entry) !== headword(entry) && (
       <p className="reading" lang="ja">{reading(entry)}</p>
     )}
-    <p className="headword big" lang="ja">{headword(entry)}</p>
+    <p className="headword big learn" lang="ja">{headword(entry)}</p>
   </div>
 )
 
@@ -173,7 +173,7 @@ export const ReviewScreen = ({ onReviewed }: { onReviewed: () => void }) => {
         {revealed ? (
           <div className="answer">
             {card.skill !== 'meaning' && card.skill !== 'reading' && <Headword entry={entry} showReading />}
-            {card.skill === 'reading' && <p className="reading big" lang="ja">{reading(entry)}</p>}
+            {card.skill === 'reading' && <p className="reading big learn" lang="ja">{reading(entry)}</p>}
             {card.skill !== 'production' && <Meaning entry={entry} />}
             {card.skill !== 'listening' && <AudioButtons entry={entry} />}
             {entry.meta.reviewStatus !== 'reviewed' && (

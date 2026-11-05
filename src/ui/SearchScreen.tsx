@@ -44,7 +44,7 @@ export const SearchScreen = ({ query, onQueryChange, onOpen }: Props) => {
         {results.map((entry) => (
           <li key={entry.id}>
             <button className="result" onClick={() => onOpen(entry.id)}>
-              <span className="headword" lang="ja">{entry.writings[0]?.text}</span>
+              <span className="headword learn" lang="ja">{entry.writings[0]?.text}</span>
               {entry.readings[0]?.kana !== entry.writings[0]?.text && (
                 <span className="reading" lang="ja">{entry.readings[0]?.kana}</span>
               )}

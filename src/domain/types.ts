@@ -6,6 +6,10 @@
 
 export type ReviewStatus = 'placeholder' | 'unreviewed' | 'reviewed'
 
+// Content kind (docs/conventions/content.md, "Content kinds"): who vouches for
+// a piece of content and how the UI labels it.
+export type ContentOrigin = 'rule' | 'openData' | 'learner' | 'authored' | 'thirdParty'
+
 // Attached to every piece of app-authored content.
 export type ContentMeta = {
   source: string // 'original', 'JMdict', ...
@@ -122,8 +126,19 @@ export type Learner = {
   goal: 'travel' | 'reading' | 'work' | 'jlpt' | 'custom'
   level: string
   dailyReviewTarget: number
-  display: { script: 'kana' | 'kanjiFurigana' | 'gradual'; romaji: boolean }
+  display: {
+    script: 'kana' | 'kanjiFurigana' | 'gradual'
+    romaji: boolean
+    // Optional so profiles saved before these settings existed stay valid.
+    theme?: ThemeSetting
+    learnFont?: LearnFont
+  }
 }
+
+export type ThemeSetting = 'system' | 'light' | 'dark'
+
+// Typeface for the characters being learned (quiz tiles, chart, prompts).
+export type LearnFont = 'textbook' | 'sans' | 'serif' | 'rounded' | 'handwritten'
 
 export type SavedItem = {
   learnerId: string
