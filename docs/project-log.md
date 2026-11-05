@@ -186,3 +186,18 @@ rendering; JLPT source/scale; binding quiz rules (no second correct answer,
 planning route now also reads `docs/tools-track.md`. Code changes the review
 implies are queued under T2/T3 in the TODO. Licence versions in
 `docs/tools-track.md` are marked "believed"; confirm before shipping data.
+
+## 2026-11-05 -- Custom exercise groups; style mock-up
+
+User proposal, accepted: custom exercise groups any learner can create,
+private and never distributed (kind 3), like personal decks. Claude can make
+original AI-written exercises on a book's topic, or convert exercises the user
+pastes from their own copy, but won't reproduce commercial book exercises
+from memory or the web. Recorded in `docs/tools-track.md`; no convention
+change needed (kind 3 already covers it).
+
+Made a design-canvas mock-up of the kana quiz in three styles (A calm,
+B washi paper, C playful), each showing look-alike distractors (シ ツ ソ ン)
+after a wrong answer: https://claude.ai/artifact/7tvNWGGcxRGXJs1or8Huux.
+Awaiting the user's pick. A first draft of C had a "why wrong" line about
+stroke direction written by Claude; removed under the quiz content rule.

@@ -120,6 +120,22 @@ game vocabulary) as an import file. Such decks are the user's personal
 content: labelled "made by Claude on request, check against the source",
 never bundled with the app.
 
+## Custom exercise groups (decided 2026-11-05)
+
+Anyone can create their own exercise groups (question + accepted answers +
+optional choices, hint and source note), alongside decks. They are learner
+content (kind 3): private to that learner, exported in their backup, never
+distributed by the app. The user can ask Claude to make groups for their
+personal use:
+
+- **Original exercises** on a topic or grammar point (e.g. "practice for
+  the grammar in Genki I lesson 3"), written by Claude and labelled
+  AI-written.
+- **Conversion** of exercises the user types or pastes from their own copy
+  of a book into an import file, for their personal use.
+- Claude does **not** reproduce exercises from commercial books from memory
+  or from the web, even for personal use.
+
 ## Exercises from other sources
 
 Only from sources whose licence allows reuse, with source, licence and
