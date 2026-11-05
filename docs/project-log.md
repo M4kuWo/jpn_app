@@ -246,3 +246,8 @@ font persists across reload, dictionary restyled. Fixed during the check:
 section title with standalone ゛/゜ rendered as specks; Settings opened
 scrolled down; bottom bar stretched full width on desktop. Test database
 deleted afterwards. Not yet tried on a phone.
+
+## 2026-11-06 -- Correction to the T1a entry
+
+The T1a entry says `npm test` 46/46; the actual result was 39/39 (7 new kana
+tests on top of 32). Nothing else in that entry changes.
