@@ -17,27 +17,37 @@ routine), P3 (blocked or parked; check the blocker first).
 
 ## P0
 
-- [x] **Step 1: domain core.** Done 2026-10-13; see `docs/TODO-completed.md`.
-- [x] **Step 2: local storage + backup.** Done 2026-10-29; see `docs/TODO-completed.md`.
-- [x] **Step 3: first screens.** Done 2026-10-29; see `docs/TODO-completed.md`.
-- [x] **Step 4: review and backup screens.** Done 2026-10-30; see `docs/TODO-completed.md`.
-- [ ] **Step 5 (proposed): the café lesson.** Can-do goal, dialogue with
-  tappable words, one grammar explanation, listening, bounded production
-  (accepted-answer list), all placeholder content. Awaiting user go-ahead.
+- [x] **Steps 1-4 (domain, storage, dictionary screens, review/backup).** Done
+  2026-10-13 to 10-30; see `docs/TODO-completed.md`.
+- [ ] **T1: Kana trainer.** Chart, quizzes in every input type, look-alike
+  drills, stats; first piece of the design system. Requirements:
+  `docs/tools-track.md`. Kana data is kind 1 (rule-generated): cite the
+  reference for the kana set. Awaiting user go-ahead.
 - [ ] **Try the app on the Android phone (user).** `npm run dev:phone`, open the
   Network URL in Chrome on the same Wi-Fi. Never tested on a phone yet.
 
 ## P1
 
-- [ ] **Phase 0 deliverables.** Product requirements, narrow first learner goal
-  and success definition, primary flow sketches, framework/storage decision
-  record, content style guide + Japanese review checklist (into
-  `docs/conventions/content.md`).
-- [ ] **Phase 1 vertical slice.** One complete practical lesson through to a
-  saved, noted, reviewed item available on mobile and web. Blocked on P0.
+Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
 
-- [ ] **Find a fluent Japanese reviewer (user).** Until then all Japanese stays
-  `placeholder`/`unreviewed`. Biggest content risk; see log 2026-10-13.
+- [ ] **Design system pass.** Pleasant UI is a requirement: tokens, type scale,
+  light/dark, motion, Japanese typography. Start with T1.
+- [ ] **T2: Real dictionary data.** JMdict + KANJIDIC2 (+ KRADFILE); confirm
+  licence versions; compact format loaded into IndexedDB. Content-model work
+  from the 2026-11-05 review: `origin` field on content, licence required for
+  open data, JMdict tags shown separately from `register`, entry badge text per
+  content kind (today every non-reviewed entry says "not yet checked by a
+  fluent speaker"), JLPT source/scale.
+- [ ] **T3: Decks and flashcards.** Learner-owned item type for cards not in
+  the dictionary (e.g. Pokémon names). Custom fields/layouts, all question types,
+  smart distractors, Anki .apkg / CSV import, FSRS option, stats, home screen
+  with free switching between tools.
+- [ ] **T4: Reading helper.** Paste text → words (kuromoji.js) → look up → add
+  with the sentence as context; known-word coverage.
+- [ ] **T5: Kanji trainer with pen; conjugation, number and counter drills.**
+  KanjiVG stroke order, tracing and checking; palm rejection.
+- [ ] **Find a fluent Japanese reviewer (user).** Unblocks the lessons track.
+  Until then authored Japanese stays `placeholder`/`unreviewed`.
 
 ## P2
 
@@ -48,5 +58,17 @@ routine), P3 (blocked or parked; check the blocker first).
   CLAUDE.md from disk" rule (A2), mandatory `read_full.py` receipts (A3),
   the instruction-file edit scripts (A6), and the measurement kit (A4).
   Background: project-log entry 2026-10-13.
+- [ ] **Exercise sources.** Evaluate openly licensed exercise/sentence sources
+  (Tatoeba, Tae Kim's Guide, Wikibooks, Japan Foundation material) for
+  licence terms; never copy commercial textbooks.
 
 ## P3
+
+Lessons track (paused 2026-11-05 by user decision; blocked on a reviewer):
+
+- [ ] **Step 5: the café lesson.** Can-do goal, dialogue with tappable words,
+  one grammar explanation, listening, bounded production. Placeholder content.
+- [ ] **Phase 0 deliverables.** Narrow first learner goal and success
+  definition, flow sketches, content style guide + Japanese review checklist.
+- [ ] **Phase 1 vertical slice.** One complete practical lesson through to a
+  saved, noted, reviewed item on mobile and web.

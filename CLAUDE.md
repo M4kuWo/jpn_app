@@ -30,8 +30,9 @@ touched. Rules tied to a *kind of work* rather than to files go in
 
 | Trigger / task | Convention files | External prerequisites |
 |---|---|---|
-| Product scope, planning, choosing what to build next | none beyond universal | `docs/product-brief.md` (full) |
-| Japanese content: lessons, examples, dictionary data, register labels, audio | `content.md` | relevant brief sections (search) |
+| Product scope, planning, choosing what to build next | none beyond universal | `docs/product-brief.md` (full), `docs/tools-track.md` (full) |
+| Japanese content of any kind: lessons, examples, dictionary data, register labels, audio, generated drills, quizzes, decks made on request | `content.md` | relevant brief sections (search) |
+| Tools track: kana, kanji, dictionary, flashcards/decks, quizzes, reading helper, drills, pen input | `content.md` | `docs/tools-track.md` (full) |
 | App code: domain model, UI, storage, sync | `.claude/rules/` (path-scoped, as they appear) | relevant brief sections (search) |
 | AI, TTS, speech recognition, or any external/paid service | `content.md` (AI-content rules) | brief "Listening, speaking, and AI practice" section |
 | Documentation / process change | sections governing the change | review gate below still applies |
@@ -50,7 +51,9 @@ re-evaluation item in `docs/TODO.md`.)
 ## Product guardrails
 
 - Never fabricate Japanese curriculum or claim native-speaker validation that
-  did not happen. Mark placeholder content clearly as placeholder.
+  did not happen. Mark placeholder content clearly as placeholder. Each kind of
+  content (rule-generated, open data, learner, authored, third-party) has its
+  own labelling rules in `docs/conventions/content.md`.
 - Don't copy Genki or other textbook content, forum posts, manga, film
   dialogue or audio into app content without a clear license. Write original
   sample material.

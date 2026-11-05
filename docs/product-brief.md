@@ -1,5 +1,14 @@
 # Japanese Learning App Project Brief
 
+> **Decision note (2026-11-05, added in the project, not part of the original
+> brief):** the app is split into a **tools track** (kana, kanji, dictionary,
+> flashcards, drills; built first, see `docs/tools-track.md`) and a **lessons
+> track** (the guided course below; paused until a fluent reviewer is
+> available). Where this brief's MVP scope or ordering conflicts with
+> `docs/tools-track.md` (e.g. handwriting, deck modes, kana-first practice),
+> the tools-track document wins for the tools track. The lessons track still
+> follows this brief.
+
 ## Purpose
 
 Build a mobile-first Japanese learning app that helps learners make steady progress across vocabulary, kana and kanji, grammar, listening, reading, and speaking. The app should combine the best parts of a guided course and a flexible spaced-repetition system, while connecting study to natural Japanese and real communication. A useful web and desktop experience should support longer reading, dictionary work, deck editing, and progress review.

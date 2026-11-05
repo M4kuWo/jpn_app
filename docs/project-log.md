@@ -148,3 +148,41 @@ file showed "Invalid backup: this is not a backup from this app". Export was
 not clicked in the browser (it downloads into the user's Downloads folder);
 it is covered by the storage tests. Test database deleted afterwards.
 Known quirk: for a brand-new card "Hard" and "Good" both give 1 day.
+
+## 2026-11-05 -- Split into tools and lessons tracks; content kinds
+
+**Decision (user):** separate the app's general tools (dictionary, kana,
+kanji, flashcards/decks, drills) from the lessons. Tools are built from
+rules, open data and the learner's own content and don't wait for a fluent
+reviewer; lessons stay paused until one is found. The user wants the useful
+features of Anki and of the Kana and Benkyō apps (App to Learn Pte. Ltd.),
+a pleasant UI, free switching between tools, pen support on iPad, decks Claude
+makes on request (e.g. Pokémon), and **smart multiple-choice distractors** that
+are similar in meaning, form, sound or shape so the answer can't be guessed
+by elimination. Claude added: reading helper, conjugation and number/counter
+drills, romaji-to-kana typing. The user also suggested collecting exercises
+from Genki / Japanese for Busy People; declined as copying (attribution isn't
+permission); open-licence sources go on the list instead.
+
+**Docs:** new `docs/tools-track.md` (requirements, App Store feature inventory,
+question types, distractor design, pen, data sources, build order T1-T5);
+TODO restructured into tools (P0/P1) and lessons (P3, paused); dated decision
+note at the top of `docs/product-brief.md`.
+
+**Convention change (review gate):** drafted "content kinds" for
+`docs/conventions/content.md` plus CLAUDE.md routing/guardrail edits, then had
+an independent reviewer (fresh sub-agent) look for flaws. It found 11 issues;
+the main three, re-verified: JMdict tags (`male`/`fem`/`vulg`) would have
+bypassed the reviewed-register rule; storing the kind in `ContentMeta.source`
+can't work with current types (and `EntryScreen` would label every JMdict
+entry "not yet checked by a fluent speaker"); Claude-made decks could carry
+unlabelled AI-written fields. Applied: five kinds stored in an `origin`
+field; JMdict tags shown separately with qualifying wording; cited references
+mandatory for rule irregulars; AI content never kind 1/2/5; derived content
+takes the lowest-trust kind; overrides are kind 4; TTS is labelled runtime
+rendering; JLPT source/scale; binding quiz rules (no second correct answer,
+"why wrong" from data facts only) moved into content.md; new path-scoped rule
+`.claude/rules/content-model.md` for `src/domain/types.ts` and `src/content/**`;
+planning route now also reads `docs/tools-track.md`. Code changes the review
+implies are queued under T2/T3 in the TODO. Licence versions in
+`docs/tools-track.md` are marked "believed"; confirm before shipping data.
