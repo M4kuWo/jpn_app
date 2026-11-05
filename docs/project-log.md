@@ -201,3 +201,15 @@ B washi paper, C playful), each showing look-alike distractors (シ ツ ソ ン)
 after a wrong answer: https://claude.ai/artifact/7tvNWGGcxRGXJs1or8Huux.
 Awaiting the user's pick. A first draft of C had a "why wrong" line about
 stroke direction written by Claude; removed under the quiz content rule.
+
+## 2026-11-05 -- Visual direction chosen: playful, dark mode, textbook kana
+
+User picked style C (playful) with two caveats: it needs a dark mode, and the
+rounded Japanese font loses the nuance of kana strokes that early learners
+need. Agreed: switched learning characters to Klee One (textbook/handwriting
+style); kept Nunito for UI. User also asked what the yellow and blue tiles
+meant: nothing, which was a flaw; unanswered options are now neutral and only
+correct/wrong are coloured, with icons. Added C2 light, C2 dark and a
+three-typeface comparison to the canvas. The user's browser showed the canvas
+empty while it rendered in Claude's Chrome tab after ~10-15 s; not resolved,
+screenshots shared instead. Recorded in `docs/tools-track.md` "Visual design".

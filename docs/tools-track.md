@@ -152,6 +152,20 @@ Pleasant UI is a requirement, not polish: a consistent design system (colour
 tokens, type scale, spacing), light and dark themes, gentle motion, respect
 for system text size, large touch targets, good Japanese typography.
 
+Chosen 2026-11-05 (mock-up: https://claude.ai/artifact/7tvNWGGcxRGXJs1or8Huux,
+row "C2"): the **playful** direction (rounded cards, chunky offset shadows,
+Nunito for UI text, purple accent), with:
+
+- **Light and dark themes** from the start.
+- **Textbook-style kana** (Klee One, OFL, Google Fonts) for learning
+  characters: tiles, prompts, stroke practice. It keeps the stroke endings
+  and separated strokes of handwriting (e.g. さ, き), which a rounded or plain
+  sans font hides. Standard sans (Noto Sans JP) for ordinary Japanese UI text.
+- **Colour only carries meaning**: unanswered options are all neutral; green +
+  check icon = correct, red + cross icon = wrong (never colour alone).
+- Later idea: a "font variety" drill showing the same kana in several
+  typefaces, since real-world text uses many.
+
 ## Build order (the learner can still use any finished tool in any order)
 
 1. Kana trainer (chart, quizzes in all input types, look-alike drills, stats).
