@@ -18,6 +18,7 @@ export const describeBackup = (backup: Backup) =>
     plural(backup.decks.length, 'deck'),
     plural(backup.reviewStates.length, 'review card'),
     plural(backup.reviewLogs.length, 'past answer'),
+    plural(backup.kanaQuizAttempts.length, 'kana quiz answer'),
   ].join(', ')
 
 // jpn-app-backup-2026-10-30.json (local date, so it matches the user's calendar)

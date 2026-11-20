@@ -44,3 +44,12 @@ Playful tokens (light/dark/system), self-hosted fonts with a learning-font
 setting (5 typefaces), bottom navigation, Settings (theme, font, backup),
 rule-generated kana data with tests, interactive kana chart. Follow-ups:
 T1b kana quizzes (P0); design system continued (P1).
+
+## T1b: kana quizzes (closed 2026-11-20)
+
+Quiz setup (script, rows, question types, length, focus), four question
+types (kana→romaji, romaji→kana, typed romaji with typo override,
+listening), look-alike distractors computed from KanjiVG, results with
+"practise these again", per-kana stats with confusions and a weak-kana
+quiz, deletable quiz history included in backups (format v2). Follow-ups:
+"Kana quiz follow-ups" (P2); phone test (P0, user); pen input with T5 (P1).

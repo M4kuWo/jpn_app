@@ -251,3 +251,42 @@ deleted afterwards. Not yet tried on a phone.
 
 The T1a entry says `npm test` 46/46; the actual result was 39/39 (7 new kana
 tests on top of 32). Nothing else in that entry changes.
+
+## 2026-11-20 -- T1b: kana quizzes
+
+User said go ahead with T1b. Built in four slices:
+- **Look-alike data** (`scripts/kana-lookalikes.ts` →
+  `src/content/kanaLookalikes.ts`): each basic kana's KanjiVG strokes are
+  drawn on a 64×64 grid, blurred, and compared by cosine similarity; top 6
+  per kana kept. Source KanjiVG r20260714 (© Ulrich Apel, CC BY-SA 3.0,
+  read from the file header; sha256 recorded in the generated file); the
+  derived file is CC BY-SA 3.0 too and credited in the quiz and stats
+  screens. Without hand-tuning it finds シ/ツ, ソ/ン, ぬ/め, ね/れ/わ, は/ほ, き/さ,
+  る/ろ, ク/タ, ス/ヌ, コ/ロ, エ/ニ; tests pin a few. Misses い/り (same strokes,
+  different position). Threshold 0.72 chosen by eye (ン/ソ = 0.74; kana
+  with no real look-alike top out ~0.6). Only the 46 basic shapes are
+  compared; dakuten (が↔か, ば↔ぱ) and combinations (きゃ↔きゅ) are rules.
+- **Engine** (`src/domain/kanaQuiz.ts`): distractors mix shape, sound (same
+  row or vowel) and random; stronger items get closer look-alikes. "No
+  second correct answer" (content.md): じ/ぢ, ず/づ, お/を never share a
+  question where both would be right; "ji"/"zu" prompts and listening only
+  ask the first kana in chart order (ぢ, づ, を are asked kana→romaji and
+  typed only). An exhaustive test checks every kana, type and several
+  seeds. Weak focus weights by recent accuracy (last 10, smoothed).
+- **Storage**: `kanaQuizAttempts` table (Dexie v2, adds a table only;
+  upgrade from v1 tested). Practice history, not scheduling, so kana are
+  not a second review queue; whether they join the review queue is an open
+  follow-up. Backup format v2 includes the history; v1 files still import.
+  Delete control on the Stats screen.
+- **UI**: Kana tab now Chart / Quiz / Stats. Right answers advance after
+  0.7 s; wrong ones show what was picked using data facts only; typed
+  answers can be marked as a typo (stored with `overridden`).
+Verified: `npm test` 76/76, typecheck and build clean. In Chrome (dark
+theme): setup, all four types, wrong/right feedback, auto-advance,
+keyboard 1-4/Enter, typo override, end early → results, stats detail with
+a recorded confusion, practise weak kana, delete history; no console
+errors. Fixed during the check: "Weakest" listed every practised kana;
+detail panel opened off-screen; Stats opened on the wrong script; small
+kana in feedback; small selections now fall back to look-alikes outside
+the selection before random kana. Test database deleted afterwards. Not
+tried: light theme, a phone, hearing the audio (can't listen from here).

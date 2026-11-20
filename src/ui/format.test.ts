@@ -15,9 +15,10 @@ describe('describeBackup', () => {
   it('counts each kind of record with correct plurals', () => {
     const backup = {
       savedItems: [{}, {}], notes: [{}], decks: [], reviewStates: [{}, {}, {}], reviewLogs: [{}],
+      kanaQuizAttempts: [{}, {}],
     } as unknown as Backup
     expect(describeBackup(backup)).toBe(
-      '2 saved words, 1 note, 0 decks, 3 review cards, 1 past answer',
+      '2 saved words, 1 note, 0 decks, 3 review cards, 1 past answer, 2 kana quiz answers',
     )
   })
 })

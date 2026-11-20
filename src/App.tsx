@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Learner } from './domain/types'
 import { loadDueReviews } from './storage/learnerStore'
 import { EntryScreen } from './ui/EntryScreen'
-import { KanaChartScreen } from './ui/KanaChartScreen'
+import { KanaScreen } from './ui/KanaScreen'
 import { ReviewScreen } from './ui/ReviewScreen'
 import { SearchScreen } from './ui/SearchScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
@@ -82,7 +82,7 @@ export const App = () => {
     <main className="app">
       {error && <p className="chip warning">Could not open local storage: {error}</p>}
 
-      {learner && screen.name === 'kana' && <KanaChartScreen />}
+      {learner && screen.name === 'kana' && <KanaScreen />}
       {learner && screen.name === 'search' && (
         <SearchScreen
           query={query}

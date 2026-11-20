@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type {
   Deck,
+  KanaQuizAttempt,
   Learner,
   LearnerNote,
   ReviewLog,
@@ -14,6 +15,7 @@ import type {
 
 // The log table adds an auto-numbered id; the domain type doesn't need one.
 export type StoredReviewLog = ReviewLog & { id?: number }
+export type StoredKanaQuizAttempt = KanaQuizAttempt & { id?: number }
 
 export type AppDb = Dexie & {
   learners: EntityTable<Learner, 'id'>
@@ -22,6 +24,7 @@ export type AppDb = Dexie & {
   decks: EntityTable<Deck, 'id'>
   reviewStates: Dexie.Table<ReviewState, [string, string, string]>
   reviewLogs: EntityTable<StoredReviewLog, 'id'>
+  kanaQuizAttempts: EntityTable<StoredKanaQuizAttempt, 'id'>
 }
 
 export const defaultDbName = 'jpn-app'
@@ -37,6 +40,10 @@ export const createDb = (name = defaultDbName): AppDb => {
     decks: 'id, learnerId',
     reviewStates: '[learnerId+itemId+skill], learnerId, [learnerId+due]',
     reviewLogs: '++id, learnerId, [learnerId+itemId]',
+  })
+  // 2026-11-20: kana quiz practice history (T1b). Only adds a table.
+  db.version(2).stores({
+    kanaQuizAttempts: '++id, learnerId',
   })
   return db
 }

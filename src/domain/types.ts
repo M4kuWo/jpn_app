@@ -172,6 +172,26 @@ export type Deck = {
   skills: Skill[] // which skills this deck practises
 }
 
+// ---- Kana quiz practice ----
+
+export type KanaQuestionType = 'kanaToRomaji' | 'romajiToKana' | 'typeRomaji' | 'listening'
+
+// One answered kana quiz question (learner data, append-only). Practice
+// history only: it feeds per-kana stats and the "weak kana" focus, and does
+// not schedule anything, so it is not a second review queue.
+export type KanaQuizAttempt = {
+  learnerId: string
+  kanaId: string // e.g. 'kana-shi'; with `script` identifies し or シ
+  script: 'hiragana' | 'katakana'
+  questionType: KanaQuestionType
+  correct: boolean
+  chosenKanaId?: string // multiple choice: the option picked (for confusion stats)
+  typed?: string // typed answers: exactly what was typed
+  overridden?: boolean // learner marked a wrong typed answer as a typo
+  responseMs: number
+  answeredAt: string // ISO timestamp
+}
+
 // ---- Review ----
 
 export type Grade = 'again' | 'hard' | 'good' | 'easy'

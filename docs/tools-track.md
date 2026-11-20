@@ -107,7 +107,7 @@ Rules:
 |---|---|---|
 | JMdict | Dictionary, part of speech, usage tags | EDRDG, believed CC BY-SA 4.0; share-alike may cover derived data |
 | KANJIDIC2, KRADFILE/RADKFILE | Kanji info, components, radical search | EDRDG, believed CC BY-SA 4.0 |
-| KanjiVG | Stroke order for kana and kanji | CC BY-SA 3.0 |
+| KanjiVG | Stroke order for kana and kanji; kana look-alikes (in use since T1b) | CC BY-SA 3.0, confirmed from release r20260714 file header (© Ulrich Apel); derived data also CC BY-SA 3.0 |
 | Tatoeba | Example sentences (community, quality varies) | Sentences CC BY 2.0 FR (some CC0); audio varies, some NonCommercial |
 | Kuromoji.js + IPADIC | Splitting pasted text into words | Apache 2.0 / IPADIC licence |
 | ts-fsrs | FSRS scheduler | MIT |

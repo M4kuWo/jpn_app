@@ -21,10 +21,7 @@ routine), P3 (blocked or parked; check the blocker first).
   2026-10-13 to 10-30; see `docs/TODO-completed.md`.
 - [x] **T1a: design system, settings, kana data and chart.** Done 2026-11-06;
   see `docs/TODO-completed.md`.
-- [ ] **T1b: Kana quizzes.** Multiple choice with look-alike distractors
-  (look-alike groups need a cited source or must be derived, e.g. from
-  KanjiVG stroke data), typed romaji, listening; per-kana stats; focus on
-  weak kana. Hand-drawing comes with T5.
+- [x] **T1b: Kana quizzes.** Done 2026-11-20; see `docs/TODO-completed.md`.
 - [ ] **Try the app on the Android phone (user).** `npm run dev:phone`, open the
   Network URL in Chrome on the same Wi-Fi. Never tested on a phone yet.
 
@@ -60,6 +57,10 @@ Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
   CLAUDE.md from disk" rule (A2), mandatory `read_full.py` receipts (A3),
   the instruction-file edit scripts (A6), and the measurement kit (A4).
   Background: project-log entry 2026-10-13.
+- [ ] **Kana quiz follow-ups (from T1b, 2026-11-20).** Decide whether kana
+  join the single review queue (quiz history is practice-only today); い/り
+  and other position-based look-alikes the raster method misses; "font
+  variety" drill. Background: project-log entry 2026-11-20.
 - [ ] **Exercise sources.** Evaluate openly licensed exercise/sentence sources
   (Tatoeba, Tae Kim's Guide, Wikibooks, Japan Foundation material) for
   licence terms; never copy commercial textbooks.
