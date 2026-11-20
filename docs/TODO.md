@@ -22,8 +22,11 @@ routine), P3 (blocked or parked; check the blocker first).
 - [x] **T1a: design system, settings, kana data and chart.** Done 2026-11-06;
   see `docs/TODO-completed.md`.
 - [x] **T1b: Kana quizzes.** Done 2026-11-20; see `docs/TODO-completed.md`.
-- [ ] **Try the app on the Android phone (user).** `npm run dev:phone`, open the
-  Network URL in Chrome on the same Wi-Fi. Never tested on a phone yet.
+- [ ] **Try the app on the Android phone (user, at a later step).**
+  `npm run dict:build` once (full dictionary; without it a placeholder set is
+  used), then `npm run dev:phone` and open the Network URL in Chrome on the
+  same Wi-Fi. Never tested on a phone yet; first dictionary setup downloads
+  ~47 MB.
 
 ## P1
 
@@ -31,12 +34,9 @@ Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
 
 - [ ] **Design system, continued.** Tokens, light/dark and fonts are in
   (T1a); still to do: motion, empty states, a home screen.
-- [ ] **T2: Real dictionary data.** JMdict + KANJIDIC2 (+ KRADFILE); confirm
-  licence versions; compact format loaded into IndexedDB. Content-model work
-  from the 2026-11-05 review: `origin` field on content, licence required for
-  open data, JMdict tags shown separately from `register`, entry badge text per
-  content kind (today every non-reviewed entry says "not yet checked by a
-  fluent speaker"), JLPT source/scale.
+- [x] **T2: Real dictionary data.** Done 2026-11-21; see
+  `docs/TODO-completed.md`. Deferred parts: "Radical search" and "Vocab JLPT
+  levels" (P2).
 - [ ] **T3: Decks and flashcards.** Learner-owned item type for cards not in
   the dictionary (e.g. Pokémon names). Custom fields/layouts, all question types,
   smart distractors, Anki .apkg / CSV import, FSRS option, stats, home screen
@@ -57,6 +57,22 @@ Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
   CLAUDE.md from disk" rule (A2), mandatory `read_full.py` receipts (A3),
   the instruction-file edit scripts (A6), and the measurement kit (A4).
   Background: project-log entry 2026-10-13.
+- [ ] **Update dictionary data monthly once the app is deployed.** EDRDG
+  licence condition (section 4): rerun `npm run dict:build` and redeploy.
+  Not needed while the app runs only locally. Background: project log
+  2026-11-21.
+- [ ] **Radical search (KRADFILE/RADKFILE), deferred from T2c.** KRADFILE
+  uses whole kanji as stand-ins for radical shapes (化 for 亻, 艾 for 艹);
+  EDRDG publishes no mapping, so components can't be shown as a
+  decomposition without a cited source. Use for multi-radical lookup and
+  kanji distractors (T3/T5). Background: project log 2026-11-21.
+- [ ] **Vocab JLPT levels, deferred from T2d.** No official lists since
+  2010; only add a community list after a licence check, labelled
+  unofficial (content.md). Kanji show KANJIDIC2's former 4-level scale.
+- [ ] **Dictionary follow-ups (from T2b).** Show JMdict tags (e.g. vulgar,
+  gender) on review cards too; loanword source language (`lsource`) not
+  shown yet; names (e.g. Pokémon) are in JMnedict, not JMdict (separate
+  licence check).
 - [ ] **Kana quiz follow-ups (from T1b, 2026-11-20).** Decide whether kana
   join the single review queue (quiz history is practice-only today); い/り
   and other position-based look-alikes the raster method misses; "font

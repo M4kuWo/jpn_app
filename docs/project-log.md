@@ -290,3 +290,110 @@ detail panel opened off-screen; Stats opened on the wrong script; small
 kana in feedback; small selections now fall back to look-alikes outside
 the selection before random kana. Test database deleted afterwards. Not
 tried: light theme, a phone, hearing the audio (can't listen from here).
+
+## 2026-11-21 -- T2a/T2b: content model and JMdict dictionary
+
+User said commit T1b and move to the next task; T1b committed on a new
+branch `tools-track` (63c41b6; branch because work shouldn't be committed
+straight to `main`). Next task chosen from the build order in
+`docs/tools-track.md`: T2, real dictionary data, split into T2a-T2d.
+
+**Licence check (EDRDG licence page, read 2026-11-20):** JMdict, KANJIDIC2
+and KRADFILE are CC BY-SA 4.0, derived files included. Conditions that
+shape the build: credit on a Sources screen *and* on each web dictionary
+screen; a regular update procedure (web servers at least monthly; failing
+to update violates the licence); KANJIDIC2 fields owned by third parties
+(SKIP, Pinyin, Four Corner, Morohashi, descriptors, Korean, De Roo) are
+excluded.
+
+**T2a, content model** (from the 2026-11-05 review): `ContentMeta` now
+needs an `origin`. Open data and third-party content must carry licence,
+source version and URL, and their type can't hold a review status at all,
+so "reviewed by us" can't be expressed for them. `contentLabel()` gives one
+badge text per kind (JMdict: "From JMdict (CC BY-SA 4.0), shown as
+published"). Source tags have their own `sourceTags` field, shown in a
+separate "Dictionary tags (JMdict)" area, never mapped into `register`;
+JMdict `male`/`fem` get the fixed wording "JMdict tags this as ... speech;
+actual usage varies".
+
+**T2b, JMdict:**
+- `npm run dict:build` downloads JMdict_e (or takes a local file) and
+  writes `public/dict/` (git-ignored, because it is rebuilt and kept up to
+  date rather than versioned): 219,176 entries in 22 chunks, common words
+  (22,662) first; 47 MB raw / 12 MB gzipped. Parser in
+  `src/domain/jmdictParse.ts`: tag texts come from the file's own DTD;
+  pos inheritance, reading restrictions, "no kanji" readings, sense
+  restrictions, notes and cross-references kept as published; "lit."/"fig."
+  glosses get a prefix. Tested against five real entries copied into
+  `src/domain/fixtures/jmdict-sample.xml` with credit.
+- Added devDependency `tsx` 4.23.15 (MIT): Node's own TypeScript runner
+  can't resolve the app's extensionless imports. esbuild's install script
+  was left unapproved; not needed.
+- The app imports the chunks into a separate IndexedDB database
+  (`jpn-app-dictionary`, app content, never in backups), one transaction
+  per chunk, so an interrupted import resumes; a new JMdict version
+  replaces the old one. Search works during import. Multi-entry indexes on
+  kana keys (same `matchKey` as the search box, computed at build time) and
+  English words (computed at import; filler words like "the", "of" left out,
+  which saved 10 MB of download).
+- Search ranking, found in the browser check: "water" first listed 水分 above
+  水, and "waters"/"watercraft" as high as "water". Now: exact (ignoring
+  bracketed notes) > whole word > start of a word > anywhere > only in a
+  bracketed note; later meanings rank lower; then JMdict frequency band.
+- Entry screen shows readings that apply only to some writings, "not a
+  reading of the kanji", writing/reading notes, sense restrictions, JMdict
+  tags and notes; credit footer on search and entry screens. Settings →
+  Sources lists JMdict (version, entry count, licence links), KanjiVG,
+  fonts, WanaKana and TTS, with "Free up space" to remove the dictionary
+  copy. Placeholder entries saved earlier still resolve by id. Review cards
+  whose entry isn't on the device wait, with a message saying why.
+Verified: `npm test` 101/101, typecheck clean. In Chrome: first import
+(~15 s on this computer), searches for water/taberu/あら during and after
+import, entry with the qualified `fem` tag, save → two review cards,
+answer side label, Sources panel, remove dictionary → review explains the
+waiting cards; no console errors. Test databases deleted afterwards. Not
+tried: phone (import time and storage there), light theme.
+
+## 2026-11-21 -- T2c/T2d: kanji from KANJIDIC2; T2 closed
+
+- **KANJIDIC2** (2026-11-20, database 2026-324; 13,108 kanji, 0.36 MB
+  gzipped) added to `npm run dict:build` (which now builds both sources,
+  from downloads or a local folder). Parser in `src/domain/kanjidic.ts`
+  reads only: readings (on, kun, nanori), English meanings, accepted
+  stroke count (the DTD says later counts are "common miscounts"), grade,
+  frequency, former JLPT level, classical radical. Not read: fields the
+  licence (section 8) leaves with other owners, and the Vietnamese readings
+  credited to a contributor. Test fixture (水, 食, 飴) has those fields
+  removed. The first auto-picked "rare kanji" for the fixture had a reading
+  that is a slur, so a neutral one was chosen.
+- Labels quote the DTD: grade codes (Kyōiku 1-6, Jōyō 8, Jinmeiyō 9/10);
+  frequency is a newspaper rank of 2,500; JLPT is "Former JLPT level N (old
+  4-level scale used until 2010; 4 = easiest). There are no official kanji
+  lists for today's N5-N1 levels." Kun readings are shown as published,
+  with the okurigana after "." in a lighter colour and a legend.
+- Kanji page (readings, school list, frequency, JLPT, name readings, words
+  with the kanji, most common first); "Kanji in this word" on word pages;
+  kanji cards above search results when the query contains kanji; back
+  button follows the path taken (word → kanji → word). Credit footer
+  names KANJIDIC2 where kanji data is shown; Sources lists it, including
+  what's left out.
+- Dictionary database version 2 adds a `kanji` table and a "kanji in the
+  writing" index; an `importFormat` number makes older device copies
+  re-import automatically (tested).
+- **KRADFILE deferred** (decision): its own header says that where an
+  element isn't in JIS X 0208, "a kanji which contains the element is used
+  instead" (休 : 化 木, where 化 stands for 亻). EDRDG publishes no mapping,
+  and showing 化 as part of 休 would teach something false. It goes with
+  radical search (P2 item).
+- **T2d**: the kanji JLPT label above. Vocabulary JLPT levels deferred: no
+  official lists since 2010; a community list only after a licence check.
+- Fixed during the browser check: search results didn't refresh when the
+  kanji file finished importing; search now re-runs whenever the stored
+  dictionary changes.
+Verified: `npm test` 115/115, typecheck and build clean. In Chrome at phone
+width: fresh import with the new format (slower than before, about 30 s
+on this computer, likely from the extra index), search 水 and 食べる with
+kanji cards, kanji page 食, word 食事 with its kanji tiles. Not verified:
+the full back-button path and the Sources KANJIDIC2 text, because the
+Chrome extension disconnected; the dictionary test data on that dev port
+was not cleared for the same reason.

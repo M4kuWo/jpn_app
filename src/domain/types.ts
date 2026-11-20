@@ -10,14 +10,39 @@ export type ReviewStatus = 'placeholder' | 'unreviewed' | 'reviewed'
 // a piece of content and how the UI labels it.
 export type ContentOrigin = 'rule' | 'openData' | 'learner' | 'authored' | 'thirdParty'
 
-// Attached to every piece of app-authored content.
-export type ContentMeta = {
+// Attached to every piece of app content. The `origin` decides the rest
+// (docs/conventions/content.md, "Content kinds"):
+// - open data and third-party content always name their licence and version
+//   and can never carry our own review status ("reviewed by us" is
+//   impossible to express for them);
+// - rule-generated, authored and learner content carry a review status.
+type MetaCommon = {
   source: string // 'original', 'JMdict', ...
-  license?: string
   level?: string
-  reviewStatus: ReviewStatus
-  reviewedBy?: string
   generatedBy?: { tool: string; prompt?: string; date: string } // AI-made content
+}
+
+export type ContentMeta =
+  | (MetaCommon & {
+      origin: 'openData' | 'thirdParty'
+      license: string // e.g. 'CC BY-SA 4.0'
+      sourceVersion: string // e.g. JMdict release date '2026-11-20'
+      sourceUrl: string
+    })
+  | (MetaCommon & {
+      origin: 'rule' | 'authored' | 'learner'
+      license?: string
+      reviewStatus: ReviewStatus
+      reviewedBy?: string
+    })
+
+// A tag exactly as the source dictionary gives it (JMdict "misc", "field",
+// "dial" codes), shown in its own "dictionary tags" area and never mapped
+// into our reviewed `register` labels.
+export type SourceTag = {
+  kind: 'misc' | 'field' | 'dialect'
+  code: string // e.g. 'col', 'male', 'sumo', 'ksb'
+  text: string // the source's own description, e.g. 'colloquial'
 }
 
 export type RegisterLabel =
@@ -39,26 +64,43 @@ export type ItemKind = 'vocab' | 'kanji' | 'grammar' | 'kana'
 export type VocabEntry = {
   id: string
   kind: 'vocab'
-  writings: { text: string; common: boolean }[]
-  readings: { kana: string; pitchAccent?: number }[] // pitchAccent: downstep mora index
+  writings: { text: string; common: boolean; info?: string[] }[] // info: e.g. 'ateji (phonetic) reading'
+  readings: {
+    kana: string
+    common?: boolean
+    pitchAccent?: number // downstep mora index
+    appliesTo?: string[] // only these writings use this reading (JMdict re_restr)
+    info?: string[]
+  }[]
   senses: {
     glosses: string[]
     partOfSpeech: string[]
-    register: RegisterLabel[]
-    usageNote?: string
+    register: RegisterLabel[] // our own human-reviewed labels only; [] for open data
+    usageNote?: string // our own note (authored content)
+    sourceTags?: SourceTag[] // open data's own tags, shown separately
+    sourceNote?: string // open data's own sense note (JMdict s_inf)
+    seeAlso?: string[] // cross-references as the source writes them
+    appliesTo?: string[] // sense only for these writings/readings
   }[]
   kanjiIds: string[]
   exampleIds: string[]
+  frequencyRank?: number // lower = more common, from the source's priority tags
   meta: ContentMeta
 }
 
 export type Kanji = {
-  id: string
+  id: string // 'kanji-水'
   kind: 'kanji'
   character: string
-  onReadings: string[]
-  kunReadings: string[]
+  onReadings: string[] // katakana
+  kunReadings: string[] // hiragana; "." marks okurigana, "-" a prefix/suffix (KANJIDIC2 convention)
+  nameReadings?: string[] // nanori: readings used in names
   meanings: string[]
+  strokeCount?: number
+  grade?: number // KANJIDIC2 code: 1-6 Kyōiku grade, 8 Jōyō, 9-10 Jinmeiyō
+  frequencyRank?: number // 1-2,500, newspaper survey (KANJIDIC2)
+  oldJlptLevel?: number // FORMER 4-level JLPT (before 2010), 4 = easiest
+  radicalNumber?: number // classical (Kangxi) radical
   vocabIds: string[]
   meta: ContentMeta
 }

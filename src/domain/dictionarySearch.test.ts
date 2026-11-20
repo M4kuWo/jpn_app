@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { placeholderDictionary } from '../content/placeholderDictionary'
 import { matchKey, searchDictionary } from './dictionarySearch'
+import type { VocabEntry } from './types'
 
 const ids = (query: string) => searchDictionary(placeholderDictionary, query).map((e) => e.id)
 
@@ -30,6 +31,25 @@ describe('dictionary search', () => {
 
   it('matches whole words inside longer meanings', () => {
     expect(ids('give')).toEqual(['vocab-kudasai'])
+  })
+
+  it('ranks exact (ignoring bracketed notes) > whole word > word start > anywhere > later meaning', () => {
+    const entry = (id: string, senses: string[][]): VocabEntry => ({
+      id, kind: 'vocab', writings: [], readings: [{ kana: 'あ' }], kanjiIds: [], exampleIds: [],
+      senses: senses.map((glosses) => ({ glosses, partOfSpeech: [], register: [] })),
+      meta: { origin: 'authored', source: 'test', reviewStatus: 'placeholder' },
+    })
+    const list = [
+      entry('only-in-note', [['freezing (e.g. water)']]),
+      entry('anywhere', [['saltwater']]),
+      entry('later-sense', [['circulation'], ['water']]),
+      entry('word-start', [['waters']]),
+      entry('whole-word', [['water level']]),
+      entry('exact-with-note', [['water (esp. cool or cold)']]),
+    ]
+    expect(searchDictionary(list, 'water').map((e) => e.id)).toEqual([
+      'exact-with-note', 'later-sense', 'whole-word', 'word-start', 'anywhere', 'only-in-note',
+    ])
   })
 
   it('returns nothing for an empty or unmatched query', () => {

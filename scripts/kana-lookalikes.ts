@@ -5,7 +5,7 @@
 // CC BY-SA 3.0. Download the release .xml.gz from
 // https://github.com/KanjiVG/kanjivg/releases, gunzip it, then run:
 //
-//   node scripts/kana-lookalikes.ts <path/to/kanjivg-YYYYMMDD.xml> <release tag> <sha256 of the .xml.gz>
+//   npx tsx scripts/kana-lookalikes.ts <path/to/kanjivg-YYYYMMDD.xml> <release tag> <sha256 of the .xml.gz>
 //
 // Method (deliberately simple so it can be checked by eye):
 // 1. Each kana's stroke paths are sampled into points (Bézier curves walked
@@ -22,7 +22,7 @@ import { basicChart, toKatakanaChar } from '../src/domain/kana.ts'
 
 const [xmlPath, releaseTag, sha256] = process.argv.slice(2)
 if (!xmlPath || !releaseTag || !sha256) {
-  console.error('usage: node scripts/kana-lookalikes.ts <kanjivg.xml> <release tag> <sha256>')
+  console.error('usage: npx tsx scripts/kana-lookalikes.ts <kanjivg.xml> <release tag> <sha256>')
   process.exit(1)
 }
 

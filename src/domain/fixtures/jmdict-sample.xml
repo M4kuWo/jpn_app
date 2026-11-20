@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test fixture: five entries copied unchanged from JMdict_e (JMdict created: 2026-11-20),
+     with the DTD entity lines they use. JMdict is (C) James William Breen and the
+     Electronic Dictionary Research and Development Group, CC BY-SA 4.0
+     (https://www.edrdg.org/edrdg/licence.html). -->
+<!DOCTYPE JMdict [
+<!ENTITY n "noun (common) (futsuumeishi)">
+<!ENTITY int "interjection (kandoushi)">
+<!ENTITY uk "word usually written using kana alone">
+<!ENTITY fem "female term or language">
+<!ENTITY yoji "yojijukugo">
+<!ENTITY ok "out-dated or obsolete kana usage">
+<!ENTITY sumo "sumo">
+]>
+<!-- JMdict created: 2026-11-20 -->
+<JMdict>
+<entry>
+<ent_seq>1371260</ent_seq>
+<k_ele>
+<keb>水</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf01</ke_pri>
+</k_ele>
+<r_ele>
+<reb>みず</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf01</re_pri>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<xref>湯・ゆ・1</xref>
+<gloss>water (esp. cool or cold)</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<gloss>fluid (esp. in an animal tissue)</gloss>
+<gloss>liquid</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<gloss>flood</gloss>
+<gloss>floodwaters</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<xref>力水</xref>
+<field>&sumo;</field>
+<gloss>water offered to wrestlers just prior to a bout</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<xref>水入り</xref>
+<field>&sumo;</field>
+<gloss>break granted to wrestlers engaged in a prolonged bout</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1003820</ent_seq>
+<k_ele>
+<keb>梔子</keb>
+</k_ele>
+<k_ele>
+<keb>巵子</keb>
+</k_ele>
+<k_ele>
+<keb>山梔子</keb>
+</k_ele>
+<k_ele>
+<keb>梔</keb>
+</k_ele>
+<r_ele>
+<reb>くちなし</reb>
+</r_ele>
+<r_ele>
+<reb>クチナシ</reb>
+<re_nokanji/>
+</r_ele>
+<r_ele>
+<reb>しし</reb>
+<re_restr>梔子</re_restr>
+<re_restr>巵子</re_restr>
+<re_inf>&ok;</re_inf>
+</r_ele>
+<r_ele>
+<reb>さんしし</reb>
+<re_restr>山梔子</re_restr>
+<re_inf>&ok;</re_inf>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<misc>&uk;</misc>
+<gloss>Cape jasmine (Gardenia jasminoides)</gloss>
+<gloss>Cape jessamine</gloss>
+<gloss>gardenia</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1196510</ent_seq>
+<k_ele>
+<keb>霞</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf06</ke_pri>
+</k_ele>
+<k_ele>
+<keb>翳み</keb>
+</k_ele>
+<k_ele>
+<keb>翳</keb>
+</k_ele>
+<r_ele>
+<reb>かすみ</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf06</re_pri>
+</r_ele>
+<sense>
+<stagk>霞</stagk>
+<pos>&n;</pos>
+<xref>霧・1</xref>
+<misc>&uk;</misc>
+<gloss>haze (esp. in spring)</gloss>
+<gloss>mist</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<misc>&uk;</misc>
+<s_inf>esp. 翳み,翳</s_inf>
+<gloss>dimness (of sight)</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1000520</ent_seq>
+<r_ele>
+<reb>あら</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<r_ele>
+<reb>あらー</reb>
+</r_ele>
+<sense>
+<pos>&int;</pos>
+<misc>&fem;</misc>
+<gloss>oh!</gloss>
+<gloss>ah!</gloss>
+<gloss>oh no</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1161700</ent_seq>
+<k_ele>
+<keb>一期一会</keb>
+</k_ele>
+<r_ele>
+<reb>いちごいちえ</reb>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<misc>&yoji;</misc>
+<gloss>once-in-a-lifetime encounter</gloss>
+<gloss>uniquely precious experience</gloss>
+<gloss g_type="lit">one lifetime, one meeting</gloss>
+</sense>
+</entry>
+</JMdict>

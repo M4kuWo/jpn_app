@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { findEntry } from '../content/placeholderDictionary'
 import type { Grade, ReviewState, VocabEntry } from '../domain/types'
 import { loadDueReviews, recordReview } from '../storage/learnerStore'
 import { appDb, localLearnerId, scheduler } from './appDb'
+import { ContentBadge } from './ContentBadge'
+import { findEntries } from './dictionary'
 import { formatInterval } from './format'
 import { canSpeak, hasJapaneseVoice, speakJapanese } from './speech'
 
@@ -20,7 +21,7 @@ const promptText: Record<ReviewState['skill'], string> = {
   production: 'How do you say this in Japanese?',
 }
 
-const headword = (entry: VocabEntry) => entry.writings[0]?.text ?? ''
+const headword = (entry: VocabEntry) => entry.writings[0]?.text ?? entry.readings[0]?.kana ?? ''
 const reading = (entry: VocabEntry) => entry.readings[0]?.kana ?? ''
 
 const Headword = ({ entry, showReading }: { entry: VocabEntry; showReading: boolean }) => (
@@ -66,6 +67,8 @@ const Front = ({ card, entry }: { card: ReviewState; entry: VocabEntry }) => {
 
 export const ReviewScreen = ({ onReviewed }: { onReviewed: () => void }) => {
   const [queue, setQueue] = useState<ReviewState[] | null>(null)
+  const [entries, setEntries] = useState<Map<string, VocabEntry>>(new Map())
+  const [waiting, setWaiting] = useState(0) // due cards whose entry isn't on this device
   const [index, setIndex] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [doneCount, setDoneCount] = useState(0)
@@ -77,8 +80,12 @@ export const ReviewScreen = ({ onReviewed }: { onReviewed: () => void }) => {
   const load = useCallback(async () => {
     const learner = await appDb.learners.get(localLearnerId)
     const due = await loadDueReviews(appDb, localLearnerId, new Date())
-    const known = due.filter((card) => findEntry(card.itemId))
-    setQueue(known.slice(0, learner?.dailyReviewTarget ?? 20))
+    // Cards whose entry isn't on this device (e.g. dictionary still
+    // importing) wait for a later session rather than showing blank.
+    const found = await findEntries([...new Set(due.map((card) => card.itemId))])
+    setEntries(found)
+    setWaiting(due.filter((card) => !found.has(card.itemId)).length)
+    setQueue(due.filter((card) => found.has(card.itemId)).slice(0, learner?.dailyReviewTarget ?? 20))
     setIndex(0)
     setRevealed(false)
   }, [])
@@ -97,7 +104,7 @@ export const ReviewScreen = ({ onReviewed }: { onReviewed: () => void }) => {
   }, [])
 
   const card = queue?.[index]
-  const entry = card && findEntry(card.itemId)
+  const entry = card && entries.get(card.itemId)
 
   // Listening cards play once automatically.
   useEffect(() => {
@@ -146,8 +153,16 @@ export const ReviewScreen = ({ onReviewed }: { onReviewed: () => void }) => {
         <p className="muted">
           {doneCount > 0
             ? `You reviewed ${doneCount} card${doneCount === 1 ? '' : 's'}. Cards marked “Again” come back in about 10 minutes.`
-            : 'Save words from the dictionary and they will show up here.'}
+            : waiting > 0
+              ? ''
+              : 'Save words from the dictionary and they will show up here.'}
         </p>
+        {waiting > 0 && (
+          <p className="chip warning">
+            {waiting} due card{waiting === 1 ? ' is' : 's are'} waiting for the dictionary to be set up on this
+            device. Open the Dictionary tab to start it.
+          </p>
+        )}
         <button className="secondary" onClick={() => void load()}>Check again</button>
       </section>
     )
@@ -176,9 +191,7 @@ export const ReviewScreen = ({ onReviewed }: { onReviewed: () => void }) => {
             {card.skill === 'reading' && <p className="reading big learn" lang="ja">{reading(entry)}</p>}
             {card.skill !== 'production' && <Meaning entry={entry} />}
             {card.skill !== 'listening' && <AudioButtons entry={entry} />}
-            {entry.meta.reviewStatus !== 'reviewed' && (
-              <p className="chip warning">Placeholder content: not yet checked by a fluent speaker</p>
-            )}
+            <ContentBadge meta={entry.meta} />
           </div>
         ) : (
           <button className="wide" onClick={() => setRevealed(true)}>Show answer</button>

@@ -211,6 +211,13 @@ button.tab:active { transform: none; }
 }
 .chip.saved { margin-left: auto; }
 .chip.warning { background: var(--warning-bg); color: var(--warning-text); margin: 8px 0 0; }
+.chip.info, .chip.ok { margin: 8px 0 0; }
+.chip.ok { background: var(--correct-bg); color: var(--correct-text); }
+/* Open data's own tags: visibly separate from our register chips */
+.source-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid var(--border); }
+.source-tags .chip { margin-left: 6px; background: transparent; border: 1px solid var(--border); font-weight: 600; }
+.source-label { font-size: 0.75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.source-note { flex-basis: 100%; font-size: 0.9rem; color: var(--muted); }
 
 /* Dictionary */
 .search input { width: 100%; font-size: 1.1rem; }
@@ -234,6 +241,32 @@ button.tab:active { transform: none; }
 .senses { padding-left: 20px; }
 .senses .gloss { font-size: 1.15rem; margin: 0; font-weight: 700; }
 .usage { margin: 4px 0 0; }
+.forms { list-style: none; padding: 0; margin: 4px 0 0; }
+.forms .reading { font-size: 1.2rem; }
+.credit { border-top: 2px solid var(--border); padding-top: 8px; }
+.credit a, .sources a { color: var(--accent); }
+.sources h4 { margin: 16px 0 4px; font-size: 0.95rem; }
+.sources p { margin: 0 0 8px; }
+.import-status .muted { margin: 8px 0 0; }
+
+/* Kanji */
+.kanji-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
+button.kanji-tile {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  background: var(--surface); color: var(--text); border: 2px solid var(--border);
+  box-shadow: 0 4px 0 var(--shadow); padding: 8px 12px;
+}
+.kanji-tile .glyph { font-size: 2rem; line-height: 1.1; }
+.kanji-tile .meaning { font-size: 0.85rem; font-weight: 700; }
+.kanji-header { display: flex; gap: 16px; align-items: center; margin: 8px 0; }
+.kanji-header .gloss { font-size: 1.3rem; font-weight: 800; margin: 0; }
+.kanji-big { font-size: clamp(5rem, 28vw, 7rem); line-height: 1.1; margin: 0; }
+.facts-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; }
+.facts-list dt { color: var(--muted); font-weight: 700; }
+.facts-list dd { margin: 0; }
+.facts-list dd[lang='ja'], .kun { font-size: 1.15rem; }
+.okurigana { color: var(--muted); }
+details summary { cursor: pointer; font-weight: 700; margin-top: 12px; }
 .notes { padding-left: 0; list-style: none; }
 .notes .chip { margin-left: 0; }
 .confirm { margin-top: 12px; }

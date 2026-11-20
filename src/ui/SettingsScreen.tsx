@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import type { Learner, LearnFont, ThemeSetting } from '../domain/types'
 import { BackupScreen } from './BackupScreen'
 import { defaultLearnFont, learnFonts, loadAllLearnFonts } from './fonts'
+import { SourcesPanel } from './SourcesPanel'
 
 type Props = {
   learner: Learner
@@ -63,6 +64,8 @@ export const SettingsScreen = ({ learner, onDisplayChange, onImported }: Props) 
 
       <h3 style={{ marginTop: 24 }}>Backup</h3>
       <BackupScreen onImported={onImported} />
+
+      <SourcesPanel />
     </section>
   )
 }

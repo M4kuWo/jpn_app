@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test fixture: three entries from KANJIDIC2 (copied, with the
+     third-party-owned fields removed: dictionary references, query codes
+     incl. SKIP, Pinyin, Korean and Vietnamese readings). KANJIDIC2 is (C)
+     James William Breen and the Electronic Dictionary Research and
+     Development Group, CC BY-SA 4.0 (https://www.edrdg.org/edrdg/licence.html). -->
+<kanjidic2>
+<header>
+<!-- KANJIDIC 2 - XML format kanji database combining the KANJIDIC
+	and KANJD212 files plus the kanji from JIS X 0213.
+-->
+<file_version>4</file_version>
+<database_version>2026-324</database_version>
+<date_of_creation>2026-11-20</date_of_creation>
+</header>
+<character>
+<literal>水</literal>
+<codepoint>
+<cp_value cp_type="ucs">6c34</cp_value>
+<cp_value cp_type="jis208">1-31-69</cp_value>
+</codepoint>
+<radical>
+<rad_value rad_type="classical">85</rad_value>
+</radical>
+<misc>
+<grade>1</grade>
+<stroke_count>4</stroke_count>
+<freq>223</freq>
+<jlpt>4</jlpt>
+</misc>
+<reading_meaning>
+<rmgroup>
+<reading r_type="ja_on">スイ</reading>
+<reading r_type="ja_kun">みず</reading>
+<reading r_type="ja_kun">みず-</reading>
+<meaning>water</meaning>
+<meaning m_lang="fr">eau</meaning>
+<meaning m_lang="es">agua</meaning>
+<meaning m_lang="pt">água</meaning>
+</rmgroup>
+<nanori>うず</nanori>
+<nanori>ずみ</nanori>
+<nanori>つ</nanori>
+<nanori>ど</nanori>
+<nanori>み</nanori>
+<nanori>みさ</nanori>
+<nanori>みつ</nanori>
+<nanori>みな</nanori>
+<nanori>みん</nanori>
+</reading_meaning>
+</character>
+<character>
+<literal>食</literal>
+<codepoint>
+<cp_value cp_type="ucs">98df</cp_value>
+<cp_value cp_type="jis208">1-31-09</cp_value>
+</codepoint>
+<radical>
+<rad_value rad_type="classical">184</rad_value>
+</radical>
+<misc>
+<grade>2</grade>
+<stroke_count>9</stroke_count>
+<freq>328</freq>
+<jlpt>4</jlpt>
+</misc>
+<reading_meaning>
+<rmgroup>
+<reading r_type="ja_on">ショク</reading>
+<reading r_type="ja_on">ジキ</reading>
+<reading r_type="ja_kun">く.う</reading>
+<reading r_type="ja_kun">く.らう</reading>
+<reading r_type="ja_kun">た.べる</reading>
+<reading r_type="ja_kun">は.む</reading>
+<meaning>eat</meaning>
+<meaning>food</meaning>
+<meaning m_lang="fr">manger</meaning>
+<meaning m_lang="fr">nourriture</meaning>
+<meaning m_lang="es">alimento</meaning>
+<meaning m_lang="es">comida</meaning>
+<meaning m_lang="es">eclipse</meaning>
+<meaning m_lang="es">comer</meaning>
+<meaning m_lang="pt">comer</meaning>
+<meaning m_lang="pt">comida</meaning>
+<meaning m_lang="pt">alimento</meaning>
+</rmgroup>
+<nanori>ぐい</nanori>
+</reading_meaning>
+</character>
+<character>
+<literal>飴</literal>
+<codepoint>
+<cp_value cp_type="ucs">98f4</cp_value>
+<cp_value cp_type="jis208">1-16-27</cp_value>
+</codepoint>
+<radical>
+<rad_value rad_type="classical">184</rad_value>
+</radical>
+<misc>
+<stroke_count>13</stroke_count>
+<stroke_count>14</stroke_count>
+</misc>
+<reading_meaning>
+<rmgroup>
+<reading r_type="ja_on">イ</reading>
+<reading r_type="ja_on">シ</reading>
+<reading r_type="ja_kun">あめ</reading>
+<reading r_type="ja_kun">やしな.う</reading>
+<meaning>rice jelly</meaning>
+<meaning>candy</meaning>
+<meaning m_lang="es">golosina</meaning>
+<meaning m_lang="es">dulce de arroz</meaning>
+</rmgroup>
+</reading_meaning>
+</character>
+</kanjidic2>

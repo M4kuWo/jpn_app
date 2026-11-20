@@ -53,3 +53,14 @@ listening), look-alike distractors computed from KanjiVG, results with
 "practise these again", per-kana stats with confusions and a weak-kana
 quiz, deletable quiz history included in backups (format v2). Follow-ups:
 "Kana quiz follow-ups" (P2); phone test (P0, user); pen input with T5 (P1).
+
+## T2: real dictionary data (closed 2026-11-21)
+
+T2a content model (`origin`, licence required for open data, one label per
+content kind, JMdict tags kept apart from `register`); T2b JMdict (build
+script, IndexedDB import with resume, indexed search, entry details,
+Sources screen, credit footers); T2c KANJIDIC2 kanji pages, kanji in
+words, words with a kanji; T2d former-JLPT label for kanji. Follow-ups:
+"Radical search" and "Vocab JLPT levels" (P2), "Dictionary follow-ups"
+(P2), "Update dictionary data monthly once deployed" (P2), phone test (P0,
+user).

@@ -1,16 +1,34 @@
 import { useCallback, useEffect, useState } from 'react'
-import { findEntry } from '../content/placeholderDictionary'
-import type { LearnerNote, SavedItem } from '../domain/types'
+import { sourceTagText } from '../domain/contentLabel'
+import { kanjiIn } from '../domain/kanjidic'
+import type { Kanji, LearnerNote, SavedItem, VocabEntry } from '../domain/types'
 import { getNotesForItem, putNote, saveItem } from '../storage/learnerStore'
 import { appDb, localLearnerId, newId, scheduler } from './appDb'
+import { ContentBadge } from './ContentBadge'
+import { findEntry, findKanjiList, useDictionaryState } from './dictionary'
+import { DictionaryCredit } from './DictionaryCredit'
 
-type Props = { entryId: string; onBack: () => void; onSaved: () => void }
+type Props = {
+  entryId: string
+  onBack: () => void
+  onSaved: () => void
+  onOpenKanji: (char: string) => void
+}
 
 const parseTags = (text: string) =>
   text.split(',').map((t) => t.trim()).filter(Boolean)
 
-export const EntryScreen = ({ entryId, onBack, onSaved }: Props) => {
-  const entry = findEntry(entryId)
+// "しし (only for 梔子, 巵子)", "クチナシ (not a reading of the kanji)"
+const readingNote = (appliesTo: string[] | undefined) => {
+  if (!appliesTo) return null
+  if (appliesTo.length === 0) return 'not a reading of the kanji'
+  return `only for ${appliesTo.join(', ')}`
+}
+
+export const EntryScreen = ({ entryId, onBack, onSaved, onOpenKanji }: Props) => {
+  const dictState = useDictionaryState()
+  const [entry, setEntry] = useState<VocabEntry | null | undefined>(undefined) // undefined = loading
+  const [kanji, setKanji] = useState<Kanji[]>([])
   const [saved, setSaved] = useState<SavedItem | undefined>()
   const [notes, setNotes] = useState<LearnerNote[]>([])
   const [tagText, setTagText] = useState('')
@@ -26,7 +44,23 @@ export const EntryScreen = ({ entryId, onBack, onSaved }: Props) => {
     void reload()
   }, [reload])
 
-  if (!entry) return <p>Entry not found. <button onClick={onBack}>Back</button></p>
+  useEffect(() => {
+    void findEntry(entryId).then(async (e) => {
+      setEntry(e ?? null)
+      // Kanji of the main writing, in order: 食べ物 → 食, 物.
+      setKanji(e ? await findKanjiList(kanjiIn(e.writings[0]?.text ?? '')) : [])
+    })
+  }, [entryId])
+
+  if (entry === undefined) return <p className="muted">Loading…</p>
+  if (entry === null) return <p>Entry not found. <button onClick={onBack}>Back</button></p>
+
+  const otherReadings =
+    entry.writings.length === 0
+      ? entry.readings.slice(1)
+      : entry.readings.some((r) => !entry.writings.some((w) => w.text === r.kana))
+        ? entry.readings
+        : []
 
   const handleSave = async () => {
     const now = new Date()
@@ -63,34 +97,82 @@ export const EntryScreen = ({ entryId, onBack, onSaved }: Props) => {
 
   return (
     <article>
-      <button className="link" onClick={onBack}>← Search</button>
+      <button className="link" onClick={onBack}>← Back</button>
 
       <header className="entry-header">
-        <h2 className="learn" lang="ja">{entry.writings.map((w) => w.text).join('・')}</h2>
-        {/* Kana-only words (コーヒー) don't need their reading repeated. */}
-        {entry.readings.some((r) => !entry.writings.some((w) => w.text === r.kana)) && (
-          <p className="reading" lang="ja">{entry.readings.map((r) => r.kana).join('・')}</p>
+        <h2 className="learn" lang="ja">
+          {(entry.writings.length ? entry.writings.map((w) => w.text) : [entry.readings[0]?.kana]).join('・')}
+        </h2>
+        {/* Kana-only words (あら, コーヒー) don't repeat the heading as a reading. */}
+        {otherReadings.length > 0 && (
+            <ul className="forms">
+              {otherReadings.map((r, i) => (
+                <li key={r.kana}>
+                  {entry.writings.length === 0 && i === 0 && <span className="muted">Also written: </span>}
+                  <span className="reading" lang="ja">{r.kana}</span>
+                  {readingNote(r.appliesTo) && <span className="muted"> · {readingNote(r.appliesTo)}</span>}
+                  {r.info?.map((i) => <span key={i} className="muted"> · {i}</span>)}
+                </li>
+              ))}
+            </ul>
+          )}
+        {entry.writings.some((w) => w.info) && (
+          <ul className="forms">
+            {entry.writings.filter((w) => w.info).map((w) => (
+              <li key={w.text} className="muted">
+                <span lang="ja">{w.text}</span>: {w.info!.join(', ')}
+              </li>
+            ))}
+          </ul>
         )}
-        {entry.meta.reviewStatus !== 'reviewed' && (
-          <p className="chip warning">
-            {entry.meta.reviewStatus === 'placeholder' ? 'Placeholder' : 'Unreviewed'}: not yet
-            checked by a fluent speaker
-          </p>
-        )}
+        <ContentBadge meta={entry.meta} />
       </header>
 
       <ol className="senses">
         {entry.senses.map((sense, i) => (
           <li key={i}>
             <p className="gloss">{sense.glosses.join('; ')}</p>
+            {sense.appliesTo && (
+              <p className="muted">
+                Only for <span lang="ja">{sense.appliesTo.join(', ')}</span>
+              </p>
+            )}
             <p className="muted">
               {sense.partOfSpeech.join(', ')}
               {sense.register.map((r) => <span key={r} className="chip">{r}</span>)}
             </p>
             {sense.usageNote && <p className="usage">{sense.usageNote}</p>}
+            {(sense.sourceTags?.length || sense.sourceNote || sense.seeAlso?.length) && (
+              <div className="source-tags">
+                <span className="source-label">Dictionary tags ({entry.meta.source})</span>
+                {sense.sourceTags?.map((tag) => (
+                  <span key={`${tag.kind}-${tag.code}`} className="chip">{sourceTagText(tag, entry.meta.source)}</span>
+                ))}
+                {sense.sourceNote && <span className="source-note">{sense.sourceNote}</span>}
+                {sense.seeAlso && sense.seeAlso.length > 0 && (
+                  <span className="source-note">
+                    See also: <span lang="ja">{sense.seeAlso.join(', ')}</span>
+                  </span>
+                )}
+              </div>
+            )}
           </li>
         ))}
       </ol>
+
+      {kanji.length > 0 && (
+        <section>
+          <h3>Kanji in this word</h3>
+          <div className="kanji-tiles">
+            {kanji.map((k) => (
+              <button key={k.id} className="kanji-tile" onClick={() => onOpenKanji(k.character)}>
+                <span className="glyph learn" lang="ja">{k.character}</span>
+                <span className="meaning">{k.meanings.slice(0, 2).join(', ')}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="panel">
         <h3>{saved ? 'Saved' : 'Save this word'}</h3>
@@ -134,6 +216,7 @@ export const EntryScreen = ({ entryId, onBack, onSaved }: Props) => {
           <button onClick={handleAddNote} disabled={!noteText.trim()}>Add</button>
         </div>
       </section>
+      <DictionaryCredit state={dictState} kanji={kanji.length > 0} />
     </article>
   )
 }

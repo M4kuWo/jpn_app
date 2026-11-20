@@ -105,8 +105,8 @@ Rules:
 
 | Data | Use | Licence (to confirm) |
 |---|---|---|
-| JMdict | Dictionary, part of speech, usage tags | EDRDG, believed CC BY-SA 4.0; share-alike may cover derived data |
-| KANJIDIC2, KRADFILE/RADKFILE | Kanji info, components, radical search | EDRDG, believed CC BY-SA 4.0 |
+| JMdict | Dictionary, part of speech, usage tags (in use since T2b) | EDRDG licence = CC BY-SA 4.0, confirmed 2026-11-20 at edrdg.org/edrdg/licence.html. Applies to derived files too. Conditions: credit on a Sources screen and on each web dictionary screen; a regular update procedure (monthly for web servers) |
+| KANJIDIC2, KRADFILE/RADKFILE | Kanji info, components, radical search | EDRDG licence = CC BY-SA 4.0, confirmed 2026-11-20; KANJIDIC2 fields owned by others (SKIP codes, Pinyin, Four Corner, Morohashi, Spahn/Hadamitzky descriptors, Korean, De Roo) have their own terms: leave them out |
 | KanjiVG | Stroke order for kana and kanji; kana look-alikes (in use since T1b) | CC BY-SA 3.0, confirmed from release r20260714 file header (© Ulrich Apel); derived data also CC BY-SA 3.0 |
 | Tatoeba | Example sentences (community, quality varies) | Sentences CC BY 2.0 FR (some CC0); audio varies, some NonCommercial |
 | Kuromoji.js + IPADIC | Splitting pasted text into words | Apache 2.0 / IPADIC licence |

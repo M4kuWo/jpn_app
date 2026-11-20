@@ -6,6 +6,7 @@ import type { ContentMeta, VocabEntry } from '../domain/types'
 // (e.g. a JMdict subset) before anything is taught as fact.
 
 const placeholder: ContentMeta = {
+  origin: 'authored',
   source: 'original',
   level: 'beginner-1',
   reviewStatus: 'placeholder',
