@@ -6,6 +6,7 @@ import { addToDeck, listDecks } from '../storage/deckStore'
 import { getNotesForItem, putNote, saveItem } from '../storage/learnerStore'
 import { appDb, localLearnerId, newId, scheduler } from './appDb'
 import { ContentBadge } from './ContentBadge'
+import { ContextSentences } from './ContextSentences'
 import { findEntry, findKanjiList, useDictionaryState } from './dictionary'
 import { DictionaryCredit } from './DictionaryCredit'
 
@@ -229,6 +230,8 @@ export const EntryScreen = ({ entryId, onBack, onSaved, onOpenKanji }: Props) =>
           )}
         </section>
       )}
+
+      <ContextSentences itemId={entry.id} />
 
       <section className="panel personal">
         <h3>Your notes</h3>

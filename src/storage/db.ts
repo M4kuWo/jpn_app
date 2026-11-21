@@ -1,7 +1,10 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type {
   Deck,
+  ItemContext,
   KanaQuizAttempt,
+  KnownWord,
+  ReadingText,
   Learner,
   LearnerCard,
   LearnerNote,
@@ -27,6 +30,9 @@ export type AppDb = Dexie & {
   reviewLogs: EntityTable<StoredReviewLog, 'id'>
   kanaQuizAttempts: EntityTable<StoredKanaQuizAttempt, 'id'>
   learnerCards: EntityTable<LearnerCard, 'id'>
+  readingTexts: EntityTable<ReadingText, 'id'>
+  itemContexts: EntityTable<ItemContext, 'id'>
+  knownWords: Dexie.Table<KnownWord, [string, string]>
 }
 
 export const defaultDbName = 'jpn-app'
@@ -50,6 +56,13 @@ export const createDb = (name = defaultDbName): AppDb => {
   // 2026-11-21: the learner's own flashcards (T3a). Only adds a table.
   db.version(3).stores({
     learnerCards: 'id, learnerId, homeDeckId',
+  })
+  // 2026-11-21: reading helper (T4): pasted texts, sentences attached to
+  // items, words marked as known. Only adds tables.
+  db.version(4).stores({
+    readingTexts: 'id, learnerId',
+    itemContexts: 'id, learnerId, [learnerId+itemId]',
+    knownWords: '[learnerId+itemId], learnerId',
   })
   return db
 }

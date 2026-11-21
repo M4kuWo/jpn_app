@@ -75,3 +75,13 @@ words linked to the one item) and CSV export; T3d FSRS option with history
 replay; T3e Home screen and progress stats (heatmap, card stages, recall,
 forecast). Follow-ups: "Deck follow-ups" (P2); "Design system, continued"
 (P1) for motion and empty states.
+
+## T4: reading helper (closed 2026-11-21)
+
+Lindera + IPADIC analyser (chosen over the unmaintained kuromoji.js),
+downloaded once on request; tappable words with conjugation kept together
+and JMdict-backed compounds; entry ranking by reading and part of speech;
+potential-verb fallback; save with sentence to the one item; "I know this";
+known-word coverage; furigana modes; sentences on entry pages and review
+cards; backup v4. Follow-ups: "Reading helper follow-ups" (P2); phone test
+(P0, user).

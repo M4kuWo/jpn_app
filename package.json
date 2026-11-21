@@ -10,7 +10,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "dev:phone": "vite --host",
-    "dict:build": "tsx scripts/build-dictionary.ts"
+    "dict:build": "tsx scripts/build-dictionary.ts",
+    "tokenizer:build": "tsx scripts/build-tokenizer.ts",
+    "data:build": "npm run dict:build && npm run tokenizer:build"
   },
   "dependencies": {
     "@fontsource/klee-one": "5.3.1",
@@ -22,6 +24,7 @@
     "dexie": "4.4.6",
     "fflate": "0.8.3",
     "fzstd": "0.1.1",
+    "lindera-wasm": "6.2.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "sql.js": "1.15.2",

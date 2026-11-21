@@ -1,6 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { kanaLookalikeSource } from '../content/kanaLookalikes'
+import ipadicNotice from '../content/ipadic-NOTICE.txt?raw'
+import type { TokenizerStatus } from '../storage/tokenizerStore'
 import { removeDictionary, useDictionaryState } from './dictionary'
+import { readStoredTokenizer, removeTokenizer } from './tokenizer'
 
 // Settings → Sources: where every piece of outside data comes from, its
 // licence, and links (JMdict's licence asks apps for a screen like this).
@@ -69,6 +72,8 @@ export const SourcesPanel = () => {
         copyright stays with other people (such as SKIP codes and Chinese and Korean readings) are not used.
       </p>
 
+      <TokenizerSource />
+
       <h4>Kana look-alikes: {kanaLookalikeSource.name}</h4>
       <p>
         Which kana look alike is computed from stroke data in{' '}
@@ -89,11 +94,66 @@ export const SourcesPanel = () => {
         Romaji conversion: <ExternalLink href="https://github.com/WaniKani/WanaKana">WanaKana</ExternalLink> (MIT).
         Scheduling: <ExternalLink href="https://github.com/open-spaced-repetition/ts-fsrs">ts-fsrs</ExternalLink> (MIT)
         with srs-kit (BSD-3-Clause). Reading Anki files: sql.js, fflate and fzstd (MIT). Storage: Dexie (Apache 2.0).
+        Splitting text into words: <ExternalLink href="https://github.com/lindera/lindera">Lindera</ExternalLink> (MIT).
         Interface: React (MIT).
       </p>
 
       <h4>Audio</h4>
       <p>Your device's own text-to-speech voice. It is synthetic and not reviewed.</p>
     </div>
+  )
+}
+
+// The reading helper's word-splitting dictionary. Its licence (ICOT/NAIST)
+// requires the "NO WARRANTY" notice to always come with it: shown in full.
+const TokenizerSource = () => {
+  const [status, setStatus] = useState<TokenizerStatus | null>(null)
+  const [confirming, setConfirming] = useState(false)
+  useEffect(() => {
+    void readStoredTokenizer().then(setStatus)
+  }, [])
+  const mb = (n: number) => (n / 1_000_000).toFixed(1)
+  return (
+    <>
+      <h4>Reading helper: IPADIC via Lindera</h4>
+      <p>
+        Text is split into words with <ExternalLink href="https://github.com/lindera/lindera">Lindera</ExternalLink>{' '}
+        (MIT) and its build of the IPADIC dictionary, from mecab-ipadic-2.7.0-20070801 by the Nara Institute of Science
+        and Technology (NAIST), with many entries from ICOT Free Software. Word splits, dictionary forms and readings
+        are guessed by the program and are not reviewed.
+      </p>
+      <details>
+        <summary>IPADIC licence notice (in full)</summary>
+        <pre className="licence-text">{ipadicNotice}</pre>
+      </details>
+      {status?.state === 'ready' || status?.state === 'partial' ? (
+        <p className="muted">
+          On this device: {status.meta.version}
+          {status.state === 'partial' && ` (download stopped part way: ${status.filesDone} of ${status.meta.files.length} files)`}
+          , {mb(status.meta.files.reduce((sum, f) => sum + f.gzBytes, 0))} MB.
+        </p>
+      ) : (
+        <p className="muted">Not on this device; it downloads when you set up the reading helper.</p>
+      )}
+      {(status?.state === 'ready' || status?.state === 'partial') &&
+        (confirming ? (
+          <div className="row">
+            <button
+              className="danger"
+              onClick={async () => {
+                await removeTokenizer()
+                setStatus(await readStoredTokenizer())
+                setConfirming(false)
+              }}
+            >
+              Remove the word-splitting dictionary
+            </button>
+            <button className="secondary" onClick={() => setConfirming(false)}>Cancel</button>
+          </div>
+        ) : (
+          <button className="secondary" onClick={() => setConfirming(true)}>Free up space…</button>
+        ))}
+      {confirming && <p className="muted">Your texts and saved words stay; the reading helper asks to download it again.</p>}
+    </>
   )
 }

@@ -109,7 +109,7 @@ Rules:
 | KANJIDIC2, KRADFILE/RADKFILE | Kanji info, components, radical search | EDRDG licence = CC BY-SA 4.0, confirmed 2026-11-20; KANJIDIC2 fields owned by others (SKIP codes, Pinyin, Four Corner, Morohashi, Spahn/Hadamitzky descriptors, Korean, De Roo) have their own terms: leave them out |
 | KanjiVG | Stroke order for kana and kanji; kana look-alikes (in use since T1b) | CC BY-SA 3.0, confirmed from release r20260714 file header (© Ulrich Apel); derived data also CC BY-SA 3.0 |
 | Tatoeba | Example sentences (community, quality varies) | Sentences CC BY 2.0 FR (some CC0); audio varies, some NonCommercial |
-| Kuromoji.js + IPADIC | Splitting pasted text into words | Apache 2.0 / IPADIC licence |
+| Lindera (`lindera-wasm`) + IPADIC | Splitting pasted text into words (in use since T4; chosen over kuromoji.js, unmaintained since 2017) | Lindera MIT; IPADIC (mecab-ipadic-2.7.0-20070801, © NAIST/ICOT): redistribution allowed if its NO WARRANTY notice always comes with it, confirmed from Lindera release v6.2.0 NOTICE.txt on 2026-11-21 |
 | ts-fsrs | FSRS scheduler | MIT |
 | JLPT word lists | Browsing by level | No official lists since 2010; community lists only, labelled unofficial |
 

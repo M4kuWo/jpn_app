@@ -265,6 +265,42 @@ export type LearnerCard = {
   updatedAt: string
 }
 
+// ---- Reading helper (T4) ----
+
+// A text the learner pasted into the reading helper (kind 3: learner
+// content). Stays on this device and in their backup; never distributed.
+export type ReadingText = {
+  id: string
+  origin: 'learner'
+  learnerId: string
+  title: string // first line, or what the learner typed
+  text: string
+  createdAt: string
+  openedAt: string
+}
+
+// A sentence the learner met a word in, attached to the ONE item for that
+// word (no copy of the word is made). Shown on the word's page and on the
+// back of its review cards. Learner content: the sentence is theirs.
+export type ItemContext = {
+  id: string
+  origin: 'learner'
+  learnerId: string
+  itemId: string
+  sentence: string
+  highlight: { start: number; end: number } // the word's position in the sentence
+  textId?: string // the reading text it came from, if it still exists
+  addedAt: string
+}
+
+// "I already know this word": counts as known for reading coverage without
+// adding review cards. Not a queue; just a mark the learner can remove.
+export type KnownWord = {
+  learnerId: string
+  itemId: string
+  markedAt: string
+}
+
 // ---- Kana quiz practice ----
 
 export type KanaQuestionType = 'kanaToRomaji' | 'romajiToKana' | 'typeRomaji' | 'listening'

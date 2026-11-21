@@ -11,6 +11,8 @@ import {
 } from '../domain/jmdict'
 import { matchKey, type PreparedQuery, prepareQuery, rankEntries } from '../domain/dictionarySearch'
 import { type CompactKanji, type KanjidicMeta, toKanji } from '../domain/kanjidic'
+import type { TokenizerMeta } from '../domain/morphology'
+import { entrySpelled, type EntriesByKey } from '../domain/reading'
 import type { Kanji, VocabEntry } from '../domain/types'
 
 // App content (not learner data): the JMdict dictionary, imported from the
@@ -25,11 +27,17 @@ export const importFormat = 2
 type MetaRow =
   | { key: 'jmdict'; meta: DictionaryMeta; chunksDone: number; format?: number }
   | { key: 'kanjidic2'; meta: KanjidicMeta }
+  | { key: 'tokenizer'; meta: TokenizerMeta; filesDone: string[] }
+
+// One file of the reading helper's word-splitting dictionary, still gzipped
+// (about 10 MB in all instead of 47 MB).
+export type TokenizerFile = { name: string; version: string; gz: Uint8Array }
 
 export type DictionaryDb = Dexie & {
   entries: EntityTable<StoredEntry, 'i'>
   kanji: EntityTable<CompactKanji, 'c'>
   meta: EntityTable<MetaRow, 'key'>
+  tokenizerFiles: EntityTable<TokenizerFile, 'name'>
 }
 
 const jmdictRow = async (db: DictionaryDb) => {
@@ -43,6 +51,8 @@ export const createDictionaryDb = (name = 'jpn-app-dictionary'): DictionaryDb =>
   // index row per key): kana keys, English words, kanji in the writings.
   db.version(1).stores({ entries: 'i, *jk, *ek', meta: 'key' })
   db.version(2).stores({ entries: 'i, *jk, *ek, *kc', kanji: 'c', meta: 'key' })
+  // 2026-11-21 (T4): the reading helper's tokenizer dictionary. Only adds a table.
+  db.version(3).stores({ tokenizerFiles: 'name' })
   return db
 }
 
@@ -166,6 +176,27 @@ export const exactEntryIds = async (db: DictionaryDb, writing: string, reading?:
     .map((e) => `jmdict-${e.i}`)
 }
 
+// Entries spelled exactly like each key (writing, or reading for kana
+// keys), for the reading helper: one indexed query for a whole text.
+export const entriesForKeys = async (db: DictionaryDb, keys: string[]): Promise<EntriesByKey> => {
+  const result: EntriesByKey = new Map()
+  const row = await jmdictRow(db)
+  if (!row || keys.length === 0) return result
+  const byMatch = new Map<string, string[]>()
+  for (const key of keys) byMatch.set(matchKey(key), [...(byMatch.get(matchKey(key)) ?? []), key])
+  const stored = await db.entries.where('jk').anyOf([...byMatch.keys()]).toArray()
+  const unique = [...new Map(stored.map((e) => [e.i, e])).values()].map((e) => toVocabEntry(e, row.meta))
+  for (const entry of unique) {
+    const matchKeys = new Set([...entry.writings.map((w) => matchKey(w.text)), ...entry.readings.map((r) => matchKey(r.kana))])
+    for (const mk of matchKeys) {
+      for (const key of byMatch.get(mk) ?? []) {
+        if (entrySpelled(entry, key)) result.set(key, [...(result.get(key) ?? []), entry])
+      }
+    }
+  }
+  return result
+}
+
 // Common words that sound alike: same first two kana and a similar
 // length (for multiple-choice options).
 export const similarSounding = async (db: DictionaryDb, reading: string, limit = 20): Promise<VocabEntry[]> => {
@@ -220,9 +251,10 @@ export const getKanjiList = async (db: DictionaryDb, chars: string[]): Promise<K
 }
 
 // Removes the local copy (e.g. to free space); it can be imported again.
+// The tokenizer has its own removal (tokenizerStore.ts).
 export const deleteDictionary = (db: DictionaryDb) =>
   db.transaction('rw', db.entries, db.kanji, db.meta, async () => {
     await db.entries.clear()
     await db.kanji.clear()
-    await db.meta.clear()
+    await db.meta.bulkDelete(['jmdict', 'kanjidic2'])
   })

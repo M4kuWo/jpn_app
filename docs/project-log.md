@@ -562,3 +562,79 @@ Verified: `npm test` 183/183, typecheck clean. In Chrome at phone width:
 Home in dark and (first time checked at all) light theme, stats panel,
 Kana-quiz tile opens the quiz; no console errors. Test databases deleted
 afterwards. T3 closed; leftovers in "Deck follow-ups" (P2).
+
+## 2026-11-21 -- T4: reading helper (word splitting, lookup, sentences, coverage); T4 closed
+
+- **Analyser: Lindera instead of kuromoji.js** (user asked to check for
+  something newer). kuromoji.js 0.1.2 was last released in 2017; its forks
+  (@sglkc 2023, @patdx 2024) are small maintenance forks. Lindera (Rust,
+  MIT, `lindera-wasm` 6.2.0, released 2026-09-26) is actively developed,
+  ships WebAssembly (~1.8 MB) and loads its dictionary at runtime. Same
+  IPADIC data as kuromoji, smaller download: 10.4 MB gzipped (47.5 MB
+  unpacked) vs ~18 MB. UniDic (46 MB zip) and IPADIC-NEologd (141 MB)
+  were too big for a phone download.
+- **Licence**: IPADIC (mecab-ipadic-2.7.0-20070801, © NAIST, entries from
+  ICOT Free Software) may be redistributed, modified or not, provided its
+  "NO WARRANTY" section always comes with it. Read from the release zip's
+  NOTICE.txt. It's copied next to the served files and committed as
+  `src/content/ipadic-NOTICE.txt`, shown in full in Settings → Sources.
+  The build script stops if a new release's notice differs from that copy.
+- **Build**: `npm run tokenizer:build` (or `npm run data:build` for
+  dictionary + tokenizer) downloads the pinned release, checks its SHA-256,
+  and writes gzipped files to `public/tokenizer/` (git-ignored, named
+  `*.gz.bin` so no server adds its own Content-Encoding).
+- **On the device**: the learner presses "Download (10.4 MB)" once
+  (explicit, because of mobile data); files go into the dictionary
+  database gzipped, downloaded file by file with resume and size checks;
+  unpacked with the browser's DecompressionStream (fflate as fallback).
+  Removable on its own in Sources (removing JMdict no longer clears it).
+  Loads in under a second, and splitting a sentence takes a few ms.
+- **Words** (`src/domain/morphology.ts`, `reading.ts`): conjugation stays
+  with its word (飲みたくない → 飲む; 勉強していました → 勉強する, looked up
+  as 勉強する then 勉強); nouns are joined only when JMdict lists the joined
+  spelling (携帯 + 電話 → 携帯電話). Entries are ranked by spelling + the
+  analyser's reading + part of speech, most common first (人 read にん →
+  にん entry first; homographs offered in a list). Potential verbs, which
+  IPADIC lists as their own verbs (会える), fall back to the plain verb by
+  the regular godan rule (e-row + る → u-row), used only when nothing else
+  is found and said so in the panel.
+- **Found on real JMdict data** (scratch run over a test paragraph, before
+  the UI): particles got nouns (は → 葉 "leaf", が → 絵); fixed by the part-of-speech
+  ranking. That ranking then failed for から, because one JMdict part-of-speech
+  text ("nouns which may take the genitive case particle 'no'") contains
+  "particle". The patterns are now anchored to the start of the text.
+  Nominalising の/ん are grammar words that map to the particle entry. In Chrome:
+  Chrome spread 来週's kanji apart to match its furigana width (`ruby-align:
+  center`), and 。 started a line because each word is its own button
+  (closing punctuation now stays with the word before it).
+- **Learner data (kind 3, `origin: 'learner'`)**: pasted texts
+  (`readingTexts`), sentences attached to the ONE item for a word
+  (`itemContexts`; saving again only adds a sentence; same sentence never
+  twice), and "I know this" marks (`knownWords`, no review cards). DB v4,
+  backup format v4 (v1-v3 files still import). Deleting a text keeps the
+  saved sentences.
+- **UI**: Home tile "Reading helper"; text → paragraphs of tappable words;
+  solid / dashed / dotted underlines for new / learning / not in the
+  dictionary, plus a legend and status chip (so colour never carries the
+  meaning alone); furigana off / words not known / all, over the kanji only;
+  coverage (known = meaning or reading card 21+ days out, or marked known;
+  particles and punctuation not counted; running and unique counts). The
+  word panel labels splits, dictionary forms and readings as automatic
+  (content.md, derived content). Sentences show on the word's page
+  (removable) and on the back of its review cards.
+- **Known limits**: IPADIC's single reading per token can be wrong (一人
+  came out as いちにん; 日本 as にっぽん); labelled automatic. ん after a verb
+  finds the interjection "yes". Analysis runs on the main thread (fine for
+  the 20,000-character limit).
+- Tests: token fixture is real Lindera output
+  (`scripts/capture-token-fixture.mjs`); `morphology.test.ts` re-runs the
+  real analyser when `public/tokenizer/` exists and checks the fixture
+  still matches.
+Verified: `npm test` 217/217, typecheck clean, build clean (Lindera and its
+wasm are a separate on-demand chunk). In Chrome (dev server, separate port,
+data deleted afterwards): setup download, a two-paragraph text, saving 会う
+via 会えなかった with its sentence (status → learning), "I know this" (coverage
+5%), particle lookup, full entry with "Your sentences" and Back to the
+text, the sentence on the review card's back, Sources with the full
+notice; 375 px width in light and dark with no sideways scroll; no
+console errors. Not tried on a real phone yet (P0 item).

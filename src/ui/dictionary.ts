@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import { findEntry as findPlaceholderEntry, placeholderDictionary } from '../content/placeholderDictionary'
 import { searchDictionary } from '../domain/dictionarySearch'
+import { type EntriesByKey, entrySpelled } from '../domain/reading'
 import type { Kanji, VocabEntry } from '../domain/types'
 import {
   createDictionaryDb,
   deleteDictionary,
   type DictionaryStatus,
+  entriesForKeys,
   type FetchFile,
   getKanji,
   getKanjiList,
@@ -109,6 +111,18 @@ export const searchEntries = async (query: string): Promise<VocabEntry[]> => {
 // still resolve, so older saved words and reviews keep working.
 export const findEntry = async (id: string): Promise<VocabEntry | undefined> =>
   findPlaceholderEntry(id) ?? getStoredEntry(dictionaryDb, id)
+
+// Entries spelled like each key, for the reading helper (JMdict once any
+// of it is on the device, otherwise the placeholder set).
+export const lookupSpellings = async (keys: string[]): Promise<EntriesByKey> => {
+  if (usable(current)) return entriesForKeys(dictionaryDb, keys)
+  const found: EntriesByKey = new Map()
+  for (const key of keys) {
+    const matches = placeholderDictionary.filter((e) => entrySpelled(e, key))
+    if (matches.length) found.set(key, matches)
+  }
+  return found
+}
 
 export const findEntries = async (ids: string[]): Promise<Map<string, VocabEntry>> => {
   const found = await Promise.all(ids.map(findEntry))

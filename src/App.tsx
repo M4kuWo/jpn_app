@@ -5,6 +5,7 @@ import { EntryScreen } from './ui/EntryScreen'
 import { HomeScreen } from './ui/HomeScreen'
 import { KanaScreen } from './ui/KanaScreen'
 import { KanjiScreen } from './ui/KanjiScreen'
+import { ReaderScreen } from './ui/ReaderScreen'
 import { ReviewScreen } from './ui/ReviewScreen'
 import { SearchScreen } from './ui/SearchScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
@@ -18,6 +19,7 @@ type Screen =
   | { name: 'home' }
   | { name: 'kana'; mode?: 'chart' | 'quiz' | 'stats' }
   | { name: 'search' }
+  | { name: 'reader'; textId?: string }
   | { name: 'entry'; entryId: string }
   | { name: 'kanji'; char: string }
   | { name: 'study' }
@@ -90,14 +92,18 @@ export const App = () => {
   }
 
   const tabOf: Record<Screen['name'], TabName> = {
-    home: 'home', kana: 'kana', search: 'search', entry: 'search', kanji: 'search',
+    home: 'home', kana: 'kana', search: 'search', entry: 'search', kanji: 'search', reader: 'home',
     study: 'study', deck: 'study', review: 'study', settings: 'settings',
   }
-  // An entry or kanji opened from a deck stays under the Study tab.
+  // An entry or kanji opened from a deck stays under the Study tab, and
+  // one opened from the reading helper under Home.
+  const detail = screen.name === 'entry' || screen.name === 'kanji'
   const activeTab: TabName =
-    (screen.name === 'entry' || screen.name === 'kanji') && backStack.some((s) => s.name === 'deck')
+    detail && backStack.some((s) => s.name === 'deck')
       ? 'study'
-      : tabOf[screen.name]
+      : detail && backStack.some((s) => s.name === 'reader')
+        ? 'home'
+        : tabOf[screen.name]
 
   // Words and kanji link to each other; "Back" returns along the same path.
   const openDetail = (next: Screen) => {
@@ -128,7 +134,9 @@ export const App = () => {
                   ? { name: 'kana', mode: 'quiz' }
                   : target === 'dictionary'
                     ? { name: 'search' }
-                    : { name: 'study' },
+                    : target === 'reader'
+                      ? { name: 'reader' }
+                      : { name: 'study' },
             )
           }
         />
@@ -140,6 +148,13 @@ export const App = () => {
           onQueryChange={setQuery}
           onOpen={openEntry}
           onOpenKanji={openKanji}
+        />
+      )}
+      {learner && screen.name === 'reader' && (
+        <ReaderScreen
+          textId={screen.textId}
+          onOpenText={(textId) => setScreen({ name: 'reader', textId })}
+          onOpenEntry={openEntry}
         />
       )}
       {learner && screen.name === 'entry' && (

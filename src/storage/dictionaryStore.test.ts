@@ -19,6 +19,7 @@ import {
   readStatus,
   searchStoredDictionary,
   exactEntryIds,
+  entriesForKeys,
   similarSounding,
   wordsWithKanji,
 } from './dictionaryStore'
@@ -229,5 +230,34 @@ describe('exact matches for linking imports', () => {
     expect(await exactEntryIds(db, '水', 'すい')).toEqual([]) // different reading
     expect(await exactEntryIds(db, 'みず')).toEqual([]) // a reading is not the writing of 水
     expect(await exactEntryIds(db, 'あら')).toEqual(['jmdict-1000520']) // kana-only word
+  })
+})
+
+describe('batch lookup for the reading helper', () => {
+  it('returns entries spelled exactly like each key, by writing or kana reading', async () => {
+    const db = freshDictDb()
+    await importDictionary(db, files().fetchFile)
+    const found = await entriesForKeys(db, ['水', 'みず', 'クチナシ', 'くちなし', '霞む', 'あら'])
+    expect(found.get('水')!.map((e) => e.id)).toEqual(['jmdict-1371260'])
+    expect(found.get('みず')!.map((e) => e.id)).toEqual(['jmdict-1371260'])
+    // Both kana spellings find 梔子; a different word (霞む) finds nothing.
+    expect(found.get('クチナシ')!.map((e) => e.id)).toEqual(['jmdict-1003820'])
+    expect(found.get('くちなし')!.map((e) => e.id)).toEqual(['jmdict-1003820'])
+    expect(found.get('霞む')).toBeUndefined()
+    expect(found.get('あら')!.map((e) => e.id)).toEqual(['jmdict-1000520'])
+  })
+
+  it('finds nothing before the dictionary is imported', async () => {
+    expect((await entriesForKeys(freshDictDb(), ['水'])).size).toBe(0)
+  })
+
+  it('deleting the dictionary leaves the tokenizer alone', async () => {
+    const db = freshDictDb()
+    await importDictionary(db, files().fetchFile)
+    const row = { key: 'tokenizer' as const, meta: { version: 'v', source: '', sha256: '', data: '', files: [] }, filesDone: [] }
+    await db.meta.put(row)
+    await deleteDictionary(db)
+    expect(await db.meta.get('tokenizer')).toBeDefined()
+    expect(await db.meta.get('jmdict')).toBeUndefined()
   })
 })

@@ -6,6 +6,7 @@ import { loadDueReviews, recordReview } from '../storage/learnerStore'
 import { appDb, localLearnerId, scheduler } from './appDb'
 import { type AnswerResult, ChoiceOptions, TypedAnswer } from './AutoAnswer'
 import { gatherCandidates } from './choiceCandidates'
+import { ContextReminder } from './ContextSentences'
 import { formatInterval } from './format'
 import { canSpeak, hasJapaneseVoice, speakJapanese } from './speech'
 import { loadStudyItems } from './studyItems'
@@ -245,6 +246,7 @@ export const ReviewScreen = ({
         {showAnswer ? (
           <div className="answer">
             <Fields fields={answerFields(item, prompt)} />
+            <ContextReminder key={card.itemId} itemId={card.itemId} />
             {item.speak && !prompt.audio && <AudioButtons text={item.speak} />}
             <p className={`chip ${item.label.tone === 'warning' ? 'warning' : 'info'}`}>{item.label.text}</p>
           </div>

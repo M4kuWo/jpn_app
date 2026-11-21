@@ -23,10 +23,10 @@ routine), P3 (blocked or parked; check the blocker first).
   see `docs/TODO-completed.md`.
 - [x] **T1b: Kana quizzes.** Done 2026-11-20; see `docs/TODO-completed.md`.
 - [ ] **Try the app on the Android phone (user, at a later step).**
-  `npm run dict:build` once (full dictionary; without it a placeholder set is
-  used), then `npm run dev:phone` and open the Network URL in Chrome on the
-  same Wi-Fi. Never tested on a phone yet; first dictionary setup downloads
-  ~47 MB.
+  `npm run data:build` once (dictionary + reading helper's tokenizer;
+  without them a placeholder set is used), then `npm run dev:phone` and open
+  the Network URL in Chrome on the same Wi-Fi. Never tested on a phone yet;
+  first dictionary setup downloads ~47 MB, the reading helper ~10 MB.
 
 ## P1
 
@@ -39,8 +39,8 @@ Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
   levels" (P2).
 - [x] **T3: Decks and flashcards.** Done 2026-11-21; see
   `docs/TODO-completed.md`. Follow-ups: "Deck follow-ups" (P2).
-- [ ] **T4: Reading helper.** Paste text → words (kuromoji.js) → look up → add
-  with the sentence as context; known-word coverage.
+- [x] **T4: Reading helper.** Done 2026-11-21; see `docs/TODO-completed.md`.
+  Follow-ups: "Reading helper follow-ups" (P2).
 - [ ] **T5: Kanji trainer with pen; conjugation, number and counter drills.**
   KanjiVG stroke order, tracing and checking; palm rejection.
 - [ ] **Find a fluent Japanese reviewer (user).** Unblocks the lessons track.
@@ -77,6 +77,11 @@ Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
   gender) on review cards too; loanword source language (`lsource`) not
   shown yet; names (e.g. Pokémon) are in JMnedict, not JMdict (separate
   licence check).
+- [ ] **Reading helper follow-ups (from T4).** IPADIC readings can be wrong
+  (一人 → いちにん); consider UniDic (46 MB) as an option or override readings
+  from the chosen entry; ん/んだ lookups; run analysis in a Web Worker if long
+  texts feel slow on the phone; cloze cards from saved sentences (tools-track
+  "cloze"). Background: project log 2026-11-21 (T4).
 - [ ] **Kana quiz follow-ups (from T1b, 2026-11-20).** Decide whether kana
   join the single review queue (quiz history is practice-only today); い/り
   and other position-based look-alikes the raster method misses; "font
