@@ -1,4 +1,5 @@
 import { applyReview, getDueReviews, missingReviewStates } from '../domain/reviewQueue'
+import { rescheduleFromHistory } from '../domain/rescheduleFromHistory'
 import type { Scheduler } from '../domain/scheduler'
 import type { Deck, Grade, LearnerNote, ReviewState, SavedItem, Skill } from '../domain/types'
 import type { AppDb } from './db'
@@ -80,4 +81,17 @@ export const recordReview = (
     await db.reviewStates.put(result.state)
     await db.reviewLogs.add(result.log)
     return result.state
+  })
+
+// Makes every review card use `scheduler`, replaying the learner's answer
+// history for cards made by another scheduler (after switching in
+// Settings, or restoring an older backup). Returns how many changed.
+export const moveAllToScheduler = (db: AppDb, learnerId: string, scheduler: Scheduler) =>
+  db.transaction('rw', db.reviewStates, db.reviewLogs, async () => {
+    const states = await db.reviewStates.where('learnerId').equals(learnerId).toArray()
+    const other = states.filter((s) => s.schedulerId !== scheduler.id)
+    if (other.length === 0) return 0
+    const logs = await db.reviewLogs.where('learnerId').equals(learnerId).toArray()
+    await db.reviewStates.bulkPut(rescheduleFromHistory(other, logs, scheduler))
+    return other.length
   })

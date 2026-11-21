@@ -79,3 +79,26 @@ describe('learner store', () => {
     expect(await getNotesForItem(db, learner.id, 'vocab-tea')).toHaveLength(0)
   })
 })
+
+describe('moving review cards to another scheduler', () => {
+  it('replays history, after which reviews work under the new scheduler', async () => {
+    const { createFsrsScheduler, fsrsSchedulerId } = await import('../domain/fsrsScheduler')
+    const { moveAllToScheduler } = await import('./learnerStore')
+    const fsrs = await createFsrsScheduler()
+    const db = freshDb()
+    await saveItem(db, { learnerId: learner.id, itemId: 'vocab-water', savedAt: now.toISOString(), tags: [] }, ladderScheduler, now)
+    await recordReview(db, { learnerId: learner.id, itemId: 'vocab-water', skill: 'meaning' }, 'good', ladderScheduler, now)
+
+    expect(await moveAllToScheduler(db, learner.id, fsrs)).toBe(2) // meaning + listening
+    expect((await db.reviewStates.toArray()).every((s) => s.schedulerId === fsrsSchedulerId)).toBe(true)
+    expect(await moveAllToScheduler(db, learner.id, fsrs)).toBe(0) // nothing left to move
+
+    // Reviewing with the old scheduler would now be refused; the new one works.
+    const later = daysLater(30)
+    await expect(
+      recordReview(db, { learnerId: learner.id, itemId: 'vocab-water', skill: 'meaning' }, 'good', ladderScheduler, later),
+    ).rejects.toThrow(/scheduler/)
+    await recordReview(db, { learnerId: learner.id, itemId: 'vocab-water', skill: 'meaning' }, 'good', fsrs, later)
+    expect(await db.reviewLogs.count()).toBe(2)
+  })
+})

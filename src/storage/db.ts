@@ -3,6 +3,7 @@ import type {
   Deck,
   KanaQuizAttempt,
   Learner,
+  LearnerCard,
   LearnerNote,
   ReviewLog,
   ReviewState,
@@ -25,6 +26,7 @@ export type AppDb = Dexie & {
   reviewStates: Dexie.Table<ReviewState, [string, string, string]>
   reviewLogs: EntityTable<StoredReviewLog, 'id'>
   kanaQuizAttempts: EntityTable<StoredKanaQuizAttempt, 'id'>
+  learnerCards: EntityTable<LearnerCard, 'id'>
 }
 
 export const defaultDbName = 'jpn-app'
@@ -44,6 +46,10 @@ export const createDb = (name = defaultDbName): AppDb => {
   // 2026-11-20: kana quiz practice history (T1b). Only adds a table.
   db.version(2).stores({
     kanaQuizAttempts: '++id, learnerId',
+  })
+  // 2026-11-21: the learner's own flashcards (T3a). Only adds a table.
+  db.version(3).stores({
+    learnerCards: 'id, learnerId, homeDeckId',
   })
   return db
 }

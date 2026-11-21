@@ -18,6 +18,8 @@ import {
   importKanjidic,
   readStatus,
   searchStoredDictionary,
+  exactEntryIds,
+  similarSounding,
   wordsWithKanji,
 } from './dictionaryStore'
 
@@ -203,5 +205,29 @@ describe('kanji (KANJIDIC2)', () => {
     await importKanjidic(db, kanjiFiles().fetchFile)
     await deleteDictionary(db)
     expect(await getKanji(db, '水')).toBeUndefined()
+  })
+})
+
+describe('similar-sounding words', () => {
+  it('finds common words with the same first kana and a similar length', async () => {
+    const db = freshDictDb()
+    await importDictionary(db, files().fetchFile)
+    // みず (水, common) vs reading みず: same start, same length.
+    expect((await similarSounding(db, 'みず')).map((e) => e.id)).toEqual(['jmdict-1371260'])
+    // Uncommon words (rank 100) are left out: くちなし is in the sample but not common.
+    expect(await similarSounding(db, 'くちな')).toEqual([])
+  })
+})
+
+describe('exact matches for linking imports', () => {
+  it('matches the writing exactly, and the reading if given', async () => {
+    const db = freshDictDb()
+    await importDictionary(db, files().fetchFile)
+    expect(await exactEntryIds(db, '水')).toEqual(['jmdict-1371260'])
+    expect(await exactEntryIds(db, '水', 'みず')).toEqual(['jmdict-1371260'])
+    expect(await exactEntryIds(db, '水', 'ミズ')).toEqual(['jmdict-1371260']) // katakana reading
+    expect(await exactEntryIds(db, '水', 'すい')).toEqual([]) // different reading
+    expect(await exactEntryIds(db, 'みず')).toEqual([]) // a reading is not the writing of 水
+    expect(await exactEntryIds(db, 'あら')).toEqual(['jmdict-1000520']) // kana-only word
   })
 })

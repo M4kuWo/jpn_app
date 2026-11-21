@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { Grade, ReviewState, VocabEntry } from '../domain/types'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { autoGrade, autoMode, buildChoices, canAutoGrade, pickedFacts } from '../domain/answers'
+import { answerFields, deckFilter, promptFor, type StudyField, type StudyItem } from '../domain/decks'
+import type { Deck, Grade, ReviewState } from '../domain/types'
 import { loadDueReviews, recordReview } from '../storage/learnerStore'
 import { appDb, localLearnerId, scheduler } from './appDb'
-import { ContentBadge } from './ContentBadge'
-import { findEntries } from './dictionary'
+import { type AnswerResult, ChoiceOptions, TypedAnswer } from './AutoAnswer'
+import { gatherCandidates } from './choiceCandidates'
 import { formatInterval } from './format'
 import { canSpeak, hasJapaneseVoice, speakJapanese } from './speech'
+import { loadStudyItems } from './studyItems'
 
 const grades: { grade: Grade; label: string; key: string }[] = [
   { grade: 'again', label: 'Again', key: '1' },
@@ -13,82 +16,91 @@ const grades: { grade: Grade; label: string; key: string }[] = [
   { grade: 'good', label: 'Good', key: '3' },
   { grade: 'easy', label: 'Easy', key: '4' },
 ]
+const gradeLabel = (g: Grade) => grades.find((x) => x.grade === g)!.label
 
-const promptText: Record<ReviewState['skill'], string> = {
-  meaning: 'What does this mean?',
-  reading: 'How is this read?',
-  listening: 'What did you hear?',
-  production: 'How do you say this in Japanese?',
-}
-
-const headword = (entry: VocabEntry) => entry.writings[0]?.text ?? entry.readings[0]?.kana ?? ''
-const reading = (entry: VocabEntry) => entry.readings[0]?.kana ?? ''
-
-const Headword = ({ entry, showReading }: { entry: VocabEntry; showReading: boolean }) => (
-  <div className="card-word">
-    {showReading && reading(entry) !== headword(entry) && (
-      <p className="reading" lang="ja">{reading(entry)}</p>
-    )}
-    <p className="headword big learn" lang="ja">{headword(entry)}</p>
+const Fields = ({ fields, big = false }: { fields: StudyField[]; big?: boolean }) => (
+  <div className={`study-fields${big ? ' big' : ''}`}>
+    {fields.map((f, i) => (
+      <div key={f.name} className={`study-field${i === 0 ? ' first' : ''}`}>
+        {!big && <span className="field-name">{f.name}</span>}
+        <span className={f.japanese ? 'learn' : undefined} lang={f.japanese ? 'ja' : undefined}>
+          {f.value}
+        </span>
+        {f.source && <span className="field-source">{f.source}</span>}
+      </div>
+    ))}
   </div>
 )
 
-const Meaning = ({ entry }: { entry: VocabEntry }) => (
-  <div className="card-meaning">
-    <p className="gloss">{entry.senses.map((s) => s.glosses.join(', ')).join('; ')}</p>
-    {entry.senses[0]?.usageNote && <p className="usage">{entry.senses[0].usageNote}</p>}
-  </div>
-)
-
-const AudioButtons = ({ entry }: { entry: VocabEntry }) => {
+const AudioButtons = ({ text }: { text: string }) => {
   if (!canSpeak()) return <p className="muted">Audio isn't available in this browser.</p>
   return (
     <div className="row center">
-      <button onClick={() => speakJapanese(reading(entry))}>▶ Play</button>
-      <button className="secondary" onClick={() => speakJapanese(reading(entry), 0.6)}>▶ Slower</button>
+      <button onClick={() => speakJapanese(text)}>▶ Play</button>
+      <button className="secondary" onClick={() => speakJapanese(text, 0.6)}>▶ Slower</button>
       <span className="chip">Synthetic voice · unreviewed</span>
     </div>
   )
 }
 
-// What shows before the answer is revealed, per skill.
-const Front = ({ card, entry }: { card: ReviewState; entry: VocabEntry }) => {
-  switch (card.skill) {
-    case 'meaning':
-      return <Headword entry={entry} showReading />
-    case 'reading':
-      return <Headword entry={entry} showReading={false} />
-    case 'listening':
-      return <AudioButtons entry={entry} />
-    case 'production':
-      return <Meaning entry={entry} />
-  }
+type Mode = 'flip' | 'choice' | 'typed'
+
+// How this card is answered: the deck's answer mode when the card can be
+// auto-graded for this skill, otherwise flip and grade yourself.
+const chooseMode = async (
+  card: ReviewState,
+  item: StudyItem,
+  deck: Deck | undefined,
+  deckItems: StudyItem[],
+): Promise<{ mode: Mode; options: StudyItem[] | null }> => {
+  const setting = deck?.answerMode ?? 'flip'
+  if (setting === 'flip' || !canAutoGrade(item, card.skill)) return { mode: 'flip', options: null }
+  const wanted = setting === 'auto' ? autoMode(card.schedulerData) : setting
+  if (wanted === 'typed') return { mode: 'typed', options: null }
+  const options = buildChoices(item, card.skill, await gatherCandidates(item, deckItems), Math.random)
+  if (options) return { mode: 'choice', options }
+  // Not enough safe options (e.g. a small deck of own cards).
+  return setting === 'auto' ? { mode: 'typed', options: null } : { mode: 'flip', options: null }
 }
 
-export const ReviewScreen = ({ onReviewed }: { onReviewed: () => void }) => {
+// `deck` limits the session to one deck's items (a filter on the one queue)
+// and decides how answers are given.
+export const ReviewScreen = ({
+  deck,
+  onReviewed,
+  onBack,
+}: {
+  deck?: Deck
+  onReviewed: () => void
+  onBack?: () => void
+}) => {
   const [queue, setQueue] = useState<ReviewState[] | null>(null)
-  const [entries, setEntries] = useState<Map<string, VocabEntry>>(new Map())
-  const [waiting, setWaiting] = useState(0) // due cards whose entry isn't on this device
+  const [items, setItems] = useState<Map<string, StudyItem>>(new Map())
+  const [deckItems, setDeckItems] = useState<StudyItem[]>([])
+  const [waiting, setWaiting] = useState(0) // due cards whose item isn't on this device
   const [index, setIndex] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [doneCount, setDoneCount] = useState(0)
   const [busy, setBusy] = useState(false)
   const [voiceMissing, setVoiceMissing] = useState(false)
+  const [mode, setMode] = useState<{ mode: Mode; options: StudyItem[] | null } | null>(null)
+  const [result, setResult] = useState<AnswerResult | null>(null)
+  const [gradeMyself, setGradeMyself] = useState(false)
+  const feedbackRef = useRef<HTMLDivElement>(null)
 
   // One session = up to the learner's daily target, so a backlog never shows
   // up as one discouraging wall of cards.
   const load = useCallback(async () => {
     const learner = await appDb.learners.get(localLearnerId)
-    const due = await loadDueReviews(appDb, localLearnerId, new Date())
-    // Cards whose entry isn't on this device (e.g. dictionary still
-    // importing) wait for a later session rather than showing blank.
-    const found = await findEntries([...new Set(due.map((card) => card.itemId))])
-    setEntries(found)
+    const due = await loadDueReviews(appDb, localLearnerId, new Date(), deck ? deckFilter(deck) : undefined)
+    const found = await loadStudyItems(due.map((card) => card.itemId))
+    setItems(found)
+    if (deck && (deck.answerMode ?? 'flip') !== 'flip') setDeckItems([...(await loadStudyItems(deck.itemIds)).values()])
     setWaiting(due.filter((card) => !found.has(card.itemId)).length)
     setQueue(due.filter((card) => found.has(card.itemId)).slice(0, learner?.dailyReviewTarget ?? 20))
     setIndex(0)
     setRevealed(false)
-  }, [])
+  }, [deck])
 
   useEffect(() => {
     void load()
@@ -104,12 +116,26 @@ export const ReviewScreen = ({ onReviewed }: { onReviewed: () => void }) => {
   }, [])
 
   const card = queue?.[index]
-  const entry = card && entries.get(card.itemId)
+  const item = card && items.get(card.itemId)
+  const prompt = card && item ? promptFor(item, card.skill) : undefined
+
+  // Decide how each new card is answered.
+  useEffect(() => {
+    setMode(null)
+    setResult(null)
+    setGradeMyself(false)
+    if (!card || !item) return
+    let cancelled = false
+    void chooseMode(card, item, deck, deckItems).then((m) => !cancelled && setMode(m))
+    return () => {
+      cancelled = true
+    }
+  }, [card, item, deck, deckItems])
 
   // Listening cards play once automatically.
   useEffect(() => {
-    if (card?.skill === 'listening' && entry) speakJapanese(reading(entry))
-  }, [card, entry])
+    if (prompt?.audio) speakJapanese(prompt.audio)
+  }, [card, prompt?.audio])
 
   const grade = useCallback(
     async (g: Grade) => {
@@ -128,87 +154,151 @@ export const ReviewScreen = ({ onReviewed }: { onReviewed: () => void }) => {
     [card, busy, onReviewed],
   )
 
-  // Desktop shortcuts: Space/Enter reveals, 1-4 grades.
+  // On a phone the feedback and Next button land below the fold: bring them in.
+  useEffect(() => {
+    // Next frame, after the answer has rendered; instant, because a smooth
+    // scroll got cut short by the re-render in testing.
+    if (result) requestAnimationFrame(() => feedbackRef.current?.scrollIntoView({ block: 'end' }))
+  }, [result])
+
+  const autoMode_ = mode?.mode === 'choice' || mode?.mode === 'typed' ? mode.mode : null
+  const suggested: Grade | null = result && autoMode_ ? autoGrade(result.correct, result.ms, autoMode_) : null
+  const showAnswer = revealed || result !== null
+
+  // Keys: flip cards: Space/Enter reveals, 1-4 grades. Auto-graded: Enter
+  // goes on with the suggested grade (1-4 are the options before answering).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-      if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
+      if (mode?.mode === 'flip') {
+        if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
+          e.preventDefault()
+          setRevealed(true)
+        } else if (revealed) {
+          const match = grades.find((g) => g.key === e.key)
+          if (match) void grade(match.grade)
+        }
+      } else if (suggested && e.key === 'Enter' && !gradeMyself) {
         e.preventDefault()
-        setRevealed(true)
-      } else if (revealed) {
-        const match = grades.find((g) => g.key === e.key)
-        if (match) void grade(match.grade)
+        void grade(suggested)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [revealed, grade])
+  }, [mode, revealed, suggested, gradeMyself, grade])
+
+  const header = (
+    <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+      {onBack ? <button className="link" onClick={onBack}>← Back</button> : <span />}
+      {deck && <span className="muted">{deck.name}</span>}
+    </div>
+  )
 
   if (!queue) return <p className="muted">Loading reviews…</p>
 
-  if (!card || !entry) {
+  if (!card || !item || !prompt) {
     return (
-      <section className="panel center-text">
-        <h2 className="small">{doneCount > 0 ? 'Session done' : 'Nothing due'}</h2>
-        <p className="muted">
-          {doneCount > 0
-            ? `You reviewed ${doneCount} card${doneCount === 1 ? '' : 's'}. Cards marked “Again” come back in about 10 minutes.`
-            : waiting > 0
-              ? ''
-              : 'Save words from the dictionary and they will show up here.'}
-        </p>
-        {waiting > 0 && (
-          <p className="chip warning">
-            {waiting} due card{waiting === 1 ? ' is' : 's are'} waiting for the dictionary to be set up on this
-            device. Open the Dictionary tab to start it.
+      <section>
+        {header}
+        <div className="panel center-text">
+          <h2 className="small">{doneCount > 0 ? 'Session done' : 'Nothing due'}</h2>
+          <p className="muted">
+            {doneCount > 0
+              ? `You reviewed ${doneCount} card${doneCount === 1 ? '' : 's'}. Cards marked “Again” come back in about 10 minutes.`
+              : waiting > 0
+                ? ''
+                : deck
+                  ? 'Nothing in this deck is due right now.'
+                  : 'Save words from the dictionary or add cards to a deck and they will show up here.'}
           </p>
-        )}
-        <button className="secondary" onClick={() => void load()}>Check again</button>
+          {waiting > 0 && (
+            <p className="chip warning">
+              {waiting} due card{waiting === 1 ? ' is' : 's are'} waiting for the dictionary to be set up on this
+              device. Open the Dictionary tab to start it.
+            </p>
+          )}
+          <button className="secondary" onClick={() => void load()}>Check again</button>
+        </div>
       </section>
     )
   }
 
   const now = new Date()
+  const intervalFor = (g: Grade) => formatInterval(scheduler.next(card.schedulerData, g, now).due.getTime() - now.getTime())
 
   return (
     <section>
+      {header}
       <p className="muted">
         Card {index + 1} of {queue.length} · {card.skill}
       </p>
-      {voiceMissing && card.skill === 'listening' && (
+      {voiceMissing && prompt.audio && (
         <p className="chip warning">
           No Japanese voice found. On Android: Settings → Text-to-speech → install Japanese.
         </p>
       )}
 
       <div className="panel review-card">
-        <p className="muted">{promptText[card.skill]}</p>
-        <Front card={card} entry={entry} />
+        <p className="muted">{prompt.question}</p>
+        {prompt.audio ? <AudioButtons text={prompt.audio} /> : <Fields fields={prompt.show} big />}
 
-        {revealed ? (
+        {showAnswer ? (
           <div className="answer">
-            {card.skill !== 'meaning' && card.skill !== 'reading' && <Headword entry={entry} showReading />}
-            {card.skill === 'reading' && <p className="reading big learn" lang="ja">{reading(entry)}</p>}
-            {card.skill !== 'production' && <Meaning entry={entry} />}
-            {card.skill !== 'listening' && <AudioButtons entry={entry} />}
-            <ContentBadge meta={entry.meta} />
+            <Fields fields={answerFields(item, prompt)} />
+            {item.speak && !prompt.audio && <AudioButtons text={item.speak} />}
+            <p className={`chip ${item.label.tone === 'warning' ? 'warning' : 'info'}`}>{item.label.text}</p>
           </div>
         ) : (
-          <button className="wide" onClick={() => setRevealed(true)}>Show answer</button>
+          mode?.mode === 'flip' && <button className="wide" onClick={() => setRevealed(true)}>Show answer</button>
         )}
       </div>
 
-      {revealed && (
-        <div className="grades">
-          {grades.map(({ grade: g, label, key }) => {
-            const next = scheduler.next(card.schedulerData, g, now)
-            return (
-              <button key={g} className={`grade ${g}`} disabled={busy} onClick={() => void grade(g)}>
-                {label}
-                <small>{formatInterval(next.due.getTime() - now.getTime())} · {key}</small>
+      {mode === null && <p className="muted">Preparing…</p>}
+      {mode?.mode === 'choice' && mode.options && (
+        <ChoiceOptions item={item} skill={card.skill} options={mode.options} result={result} onAnswer={setResult} />
+      )}
+      {mode?.mode === 'typed' && <TypedAnswer item={item} skill={card.skill} result={result} onAnswer={setResult} />}
+
+      {result && suggested && (
+        <div ref={feedbackRef} className={`panel feedback ${result.correct ? 'correct' : 'wrong'}`} role="status">
+          <p>
+            <strong>{result.correct ? '✓ Right' : '✕ Not quite'}</strong>
+            {result.correct && suggested === 'hard' && ' (took a while, so graded Hard)'}
+          </p>
+          {result.picked && !result.correct && (
+            <p>
+              You picked: <span lang="ja">{pickedFacts(result.picked)}</span>
+            </p>
+          )}
+          {result.typed !== undefined && !result.correct && (
+            <p>
+              You typed “<span lang="ja">{result.typed}</span>”.
+            </p>
+          )}
+          {gradeMyself ? null : (
+            <div className="row">
+              <button onClick={() => void grade(suggested)} disabled={busy}>
+                Next · {gradeLabel(suggested)}, again in {intervalFor(suggested)}
               </button>
-            )
-          })}
+              {result.typed !== undefined && !result.correct && (
+                <button className="secondary" onClick={() => setResult({ ...result, correct: true })}>
+                  It was a typo, count it
+                </button>
+              )}
+              <button className="link" onClick={() => setGradeMyself(true)}>Grade it myself</button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {((mode?.mode === 'flip' && revealed) || gradeMyself) && (
+        <div className="grades">
+          {grades.map(({ grade: g, label, key }) => (
+            <button key={g} className={`grade ${g}`} disabled={busy} onClick={() => void grade(g)}>
+              {label}
+              <small>{intervalFor(g)} · {key}</small>
+            </button>
+          ))}
         </div>
       )}
     </section>

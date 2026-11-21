@@ -33,14 +33,12 @@ routine), P3 (blocked or parked; check the blocker first).
 Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
 
 - [ ] **Design system, continued.** Tokens, light/dark and fonts are in
-  (T1a); still to do: motion, empty states, a home screen.
+  (T1a); home screen done (T3e). Still to do: motion, empty states.
 - [x] **T2: Real dictionary data.** Done 2026-11-21; see
   `docs/TODO-completed.md`. Deferred parts: "Radical search" and "Vocab JLPT
   levels" (P2).
-- [ ] **T3: Decks and flashcards.** Learner-owned item type for cards not in
-  the dictionary (e.g. Pokémon names). Custom fields/layouts, all question types,
-  smart distractors, Anki .apkg / CSV import, FSRS option, stats, home screen
-  with free switching between tools.
+- [x] **T3: Decks and flashcards.** Done 2026-11-21; see
+  `docs/TODO-completed.md`. Follow-ups: "Deck follow-ups" (P2).
 - [ ] **T4: Reading helper.** Paste text → words (kuromoji.js) → look up → add
   with the sentence as context; known-word coverage.
 - [ ] **T5: Kanji trainer with pen; conjugation, number and counter drills.**
@@ -69,6 +67,12 @@ Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
 - [ ] **Vocab JLPT levels, deferred from T2d.** No official lists since
   2010; only add a community list after a licence check, labelled
   unofficial (content.md). Kanji show KANJIDIC2's former 4-level scale.
+- [ ] **Deck follow-ups (from T3).** Answer modes only apply in deck
+  sessions ("review everything" is flip); importing a CSV into an existing
+  deck with column mapping; turning a skill off in a deck leaves its
+  review cards in the queue; Anki media and review history not imported;
+  CSV export not clicked in a browser (would download a file). Background:
+  project log 2026-11-21 (T3a-T3e).
 - [ ] **Dictionary follow-ups (from T2b).** Show JMdict tags (e.g. vulgar,
   gender) on review cards too; loanword source language (`lsource`) not
   shown yet; names (e.g. Pokémon) are in JMnedict, not JMdict (separate

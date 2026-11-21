@@ -93,7 +93,7 @@ describe('backup', () => {
     const v1Copy = structuredClone(v1)
 
     const restored = await importLearnerData(freshDb(), v1)
-    expect(restored.version).toBe(2)
+    expect(restored.version).toBe(3)
     expect(restored.kanaQuizAttempts).toEqual([])
     expect(v1).toEqual(v1Copy)
   })

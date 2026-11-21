@@ -1,30 +1,37 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { Learner } from './domain/types'
+import type { Deck, Learner } from './domain/types'
 import { loadDueReviews } from './storage/learnerStore'
 import { EntryScreen } from './ui/EntryScreen'
+import { HomeScreen } from './ui/HomeScreen'
 import { KanaScreen } from './ui/KanaScreen'
 import { KanjiScreen } from './ui/KanjiScreen'
 import { ReviewScreen } from './ui/ReviewScreen'
 import { SearchScreen } from './ui/SearchScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
-import { appDb, ensureLocalLearner, localLearnerId } from './ui/appDb'
+import { DeckScreen } from './ui/DeckScreen'
+import { StudyScreen } from './ui/StudyScreen'
+import { activateScheduler, appDb, ensureLocalLearner, localLearnerId } from './ui/appDb'
 import { loadDictionaryState } from './ui/dictionary'
 import { defaultLearnFont, loadLearnFont } from './ui/fonts'
 
 type Screen =
-  | { name: 'kana' }
+  | { name: 'home' }
+  | { name: 'kana'; mode?: 'chart' | 'quiz' | 'stats' }
   | { name: 'search' }
   | { name: 'entry'; entryId: string }
   | { name: 'kanji'; char: string }
-  | { name: 'review' }
+  | { name: 'study' }
+  | { name: 'deck'; deckId: string }
+  | { name: 'review'; deck?: Deck }
   | { name: 'settings' }
 
-type TabName = 'kana' | 'search' | 'review' | 'settings'
+type TabName = 'home' | 'kana' | 'search' | 'study' | 'settings'
 
 const tabs: { name: TabName; label: string; glyph: string }[] = [
+  { name: 'home', label: 'Home', glyph: '家' },
   { name: 'kana', label: 'Kana', glyph: 'あ' },
   { name: 'search', label: 'Dictionary', glyph: '辞' },
-  { name: 'review', label: 'Review', glyph: '復' },
+  { name: 'study', label: 'Study', glyph: '学' },
   { name: 'settings', label: 'Settings', glyph: '設' },
 ]
 
@@ -42,7 +49,7 @@ const applyDisplay = (display: Learner['display']) => {
 export const App = () => {
   const [learner, setLearner] = useState<Learner | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [screen, setScreen] = useState<Screen>({ name: 'kana' })
+  const [screen, setScreen] = useState<Screen>({ name: 'home' })
   const [backStack, setBackStack] = useState<Screen[]>([])
   // Kept here so going back to search keeps what you typed.
   const [query, setQuery] = useState('')
@@ -56,9 +63,10 @@ export const App = () => {
     void loadDictionaryState()
     ensureLocalLearner()
       .then(() => appDb.learners.get(localLearnerId))
-      .then((l) => {
+      .then(async (l) => {
         if (!l) throw new Error('Learner profile missing')
         applyDisplay(l.display)
+        await activateScheduler(l.scheduling, l.id)
         setLearner(l)
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
@@ -81,7 +89,15 @@ export const App = () => {
     await appDb.learners.put(updated)
   }
 
-  const activeTab: TabName = screen.name === 'entry' || screen.name === 'kanji' ? 'search' : screen.name
+  const tabOf: Record<Screen['name'], TabName> = {
+    home: 'home', kana: 'kana', search: 'search', entry: 'search', kanji: 'search',
+    study: 'study', deck: 'study', review: 'study', settings: 'settings',
+  }
+  // An entry or kanji opened from a deck stays under the Study tab.
+  const activeTab: TabName =
+    (screen.name === 'entry' || screen.name === 'kanji') && backStack.some((s) => s.name === 'deck')
+      ? 'study'
+      : tabOf[screen.name]
 
   // Words and kanji link to each other; "Back" returns along the same path.
   const openDetail = (next: Screen) => {
@@ -89,17 +105,35 @@ export const App = () => {
     setScreen(next)
   }
   const goBack = () => {
-    setScreen(backStack[backStack.length - 1] ?? { name: 'search' })
+    setScreen(backStack[backStack.length - 1] ?? ({ name: activeTab } as Screen))
     setBackStack((stack) => stack.slice(0, -1))
   }
   const openEntry = (entryId: string) => openDetail({ name: 'entry', entryId })
   const openKanji = (char: string) => openDetail({ name: 'kanji', char })
+  const openDeck = (deckId: string) => openDetail({ name: 'deck', deckId })
 
   return (
     <main className="app">
       {error && <p className="chip warning">Could not open local storage: {error}</p>}
 
-      {learner && screen.name === 'kana' && <KanaScreen />}
+      {learner && screen.name === 'home' && (
+        <HomeScreen
+          onReview={() => openDetail({ name: 'review' })}
+          onOpenDeck={openDeck}
+          onOpen={(target) =>
+            setScreen(
+              target === 'kanaChart'
+                ? { name: 'kana', mode: 'chart' }
+                : target === 'kanaQuiz'
+                  ? { name: 'kana', mode: 'quiz' }
+                  : target === 'dictionary'
+                    ? { name: 'search' }
+                    : { name: 'study' },
+            )
+          }
+        />
+      )}
+      {learner && screen.name === 'kana' && <KanaScreen key={screen.mode ?? 'chart'} initialMode={screen.mode} />}
       {learner && screen.name === 'search' && (
         <SearchScreen
           query={query}
@@ -120,12 +154,45 @@ export const App = () => {
       {learner && screen.name === 'kanji' && (
         <KanjiScreen key={screen.char} char={screen.char} onBack={goBack} onOpenEntry={openEntry} />
       )}
-      {learner && screen.name === 'review' && <ReviewScreen onReviewed={refreshDueCount} />}
+      {learner && screen.name === 'study' && (
+        <StudyScreen onReviewAll={() => openDetail({ name: 'review' })} onOpenDeck={openDeck} />
+      )}
+      {learner && screen.name === 'deck' && (
+        <DeckScreen
+          key={screen.deckId}
+          deckId={screen.deckId}
+          onBack={goBack}
+          onStudy={(deck) => openDetail({ name: 'review', deck })}
+          onOpenEntry={openEntry}
+          onChanged={refreshDueCount}
+        />
+      )}
+      {learner && screen.name === 'review' && (
+        <ReviewScreen deck={screen.deck} onReviewed={refreshDueCount} onBack={goBack} />
+      )}
       {learner && screen.name === 'settings' && (
         <SettingsScreen
           learner={learner}
           onDisplayChange={(change) => void changeDisplay(change)}
-          onImported={refreshDueCount}
+          onImported={async () => {
+            // A restored backup brings its own profile and maybe another scheduler.
+            const restored = await appDb.learners.get(localLearnerId)
+            if (restored) {
+              applyDisplay(restored.display)
+              await activateScheduler(restored.scheduling, restored.id)
+              setLearner(restored)
+            }
+            await refreshDueCount()
+          }}
+          onSchedulingChange={async (choice) => {
+            if (!learner) return 0
+            const changed = await activateScheduler(choice, learner.id)
+            const updated = { ...learner, scheduling: choice }
+            await appDb.learners.put(updated)
+            setLearner(updated)
+            await refreshDueCount()
+            return changed
+          }}
         />
       )}
 
@@ -141,7 +208,7 @@ export const App = () => {
             }}
           >
             <span className="tab-glyph learn" lang="ja" aria-hidden="true">{t.glyph}</span>
-            <span>{t.name === 'review' && dueCount > 0 ? `Review (${dueCount})` : t.label}</span>
+            <span>{t.name === 'study' && dueCount > 0 ? `Study (${dueCount})` : t.label}</span>
           </button>
         ))}
       </nav>

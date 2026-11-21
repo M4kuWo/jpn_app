@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { sourceTagText } from '../domain/contentLabel'
 import { kanjiIn } from '../domain/kanjidic'
-import type { Kanji, LearnerNote, SavedItem, VocabEntry } from '../domain/types'
+import type { Deck, Kanji, LearnerNote, SavedItem, VocabEntry } from '../domain/types'
+import { addToDeck, listDecks } from '../storage/deckStore'
 import { getNotesForItem, putNote, saveItem } from '../storage/learnerStore'
 import { appDb, localLearnerId, newId, scheduler } from './appDb'
 import { ContentBadge } from './ContentBadge'
@@ -29,6 +30,8 @@ export const EntryScreen = ({ entryId, onBack, onSaved, onOpenKanji }: Props) =>
   const dictState = useDictionaryState()
   const [entry, setEntry] = useState<VocabEntry | null | undefined>(undefined) // undefined = loading
   const [kanji, setKanji] = useState<Kanji[]>([])
+  const [decks, setDecks] = useState<Deck[]>([])
+  const [deckChoice, setDeckChoice] = useState('')
   const [saved, setSaved] = useState<SavedItem | undefined>()
   const [notes, setNotes] = useState<LearnerNote[]>([])
   const [tagText, setTagText] = useState('')
@@ -38,6 +41,9 @@ export const EntryScreen = ({ entryId, onBack, onSaved, onOpenKanji }: Props) =>
   const reload = useCallback(async () => {
     setSaved(await appDb.savedItems.get([localLearnerId, entryId]))
     setNotes(await getNotesForItem(appDb, localLearnerId, entryId))
+    const all = await listDecks(appDb, localLearnerId)
+    setDecks(all)
+    setDeckChoice((c) => c || all.find((d) => !d.itemIds.includes(entryId))?.id || '')
   }, [entryId])
 
   useEffect(() => {
@@ -191,6 +197,38 @@ export const EntryScreen = ({ entryId, onBack, onSaved, onOpenKanji }: Props) =>
           <button onClick={handleSave}>{saved ? 'Add tags' : 'Save'}</button>
         </div>
       </section>
+
+      {decks.length > 0 && (
+        <section className="panel">
+          <h3>Decks</h3>
+          {decks.some((d) => d.itemIds.includes(entry.id)) && (
+            <p className="muted">
+              In:{' '}
+              {decks.filter((d) => d.itemIds.includes(entry.id)).map((d) => <span key={d.id} className="chip">{d.name}</span>)}
+            </p>
+          )}
+          {decks.some((d) => !d.itemIds.includes(entry.id)) && (
+            <div className="row">
+              <select value={deckChoice} onChange={(e) => setDeckChoice(e.target.value)} aria-label="Deck">
+                {decks.filter((d) => !d.itemIds.includes(entry.id)).map((d) => (
+                  <option key={d.id} value={d.id}>{d.name}</option>
+                ))}
+              </select>
+              <button
+                disabled={!deckChoice}
+                onClick={async () => {
+                  await addToDeck(appDb, deckChoice, [entry.id], scheduler, new Date())
+                  setDeckChoice('')
+                  await reload()
+                  onSaved()
+                }}
+              >
+                Add to deck
+              </button>
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="panel personal">
         <h3>Your notes</h3>

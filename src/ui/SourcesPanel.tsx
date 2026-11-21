@@ -84,9 +84,12 @@ export const SourcesPanel = () => {
         via Fontsource.
       </p>
 
-      <h4>Romaji conversion</h4>
+      <h4>Software</h4>
       <p>
-        <ExternalLink href="https://github.com/WaniKani/WanaKana">WanaKana</ExternalLink> (MIT licence).
+        Romaji conversion: <ExternalLink href="https://github.com/WaniKani/WanaKana">WanaKana</ExternalLink> (MIT).
+        Scheduling: <ExternalLink href="https://github.com/open-spaced-repetition/ts-fsrs">ts-fsrs</ExternalLink> (MIT)
+        with srs-kit (BSD-3-Clause). Reading Anki files: sql.js, fflate and fzstd (MIT). Storage: Dexie (Apache 2.0).
+        Interface: React (MIT).
       </p>
 
       <h4>Audio</h4>

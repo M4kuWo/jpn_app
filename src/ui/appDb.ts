@@ -1,10 +1,22 @@
-import { ladderScheduler } from '../domain/scheduler'
-import type { Learner } from '../domain/types'
+import { createFsrsScheduler } from '../domain/fsrsScheduler'
+import { ladderScheduler, type Scheduler } from '../domain/scheduler'
+import type { Learner, SchedulingChoice } from '../domain/types'
 import { createDb, requestPersistentStorage } from '../storage/db'
+import { moveAllToScheduler } from '../storage/learnerStore'
 
 // The one database the running app uses (tests create their own).
 export const appDb = createDb()
-export const scheduler = ladderScheduler
+
+// The active scheduler. `export let` is a live binding: modules that import
+// it see the new value after activateScheduler.
+export let scheduler: Scheduler = ladderScheduler
+
+// Switches the active scheduler and moves every review card to it by
+// replaying the answer history (a no-op when nothing needs moving).
+export const activateScheduler = async (choice: SchedulingChoice | undefined, learnerId: string) => {
+  scheduler = choice === 'fsrs' ? await createFsrsScheduler() : ladderScheduler
+  return moveAllToScheduler(appDb, learnerId, scheduler)
+}
 
 // Until onboarding exists, everyone on this device is one local learner.
 export const localLearnerId = 'local'

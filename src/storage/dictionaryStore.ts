@@ -9,7 +9,7 @@ import {
   toStoredEntry,
   toVocabEntry,
 } from '../domain/jmdict'
-import { type PreparedQuery, prepareQuery, rankEntries } from '../domain/dictionarySearch'
+import { matchKey, type PreparedQuery, prepareQuery, rankEntries } from '../domain/dictionarySearch'
 import { type CompactKanji, type KanjidicMeta, toKanji } from '../domain/kanjidic'
 import type { Kanji, VocabEntry } from '../domain/types'
 
@@ -148,6 +148,37 @@ export const wordsWithKanji = async (db: DictionaryDb, char: string, limit = 30)
   const entries = await db.entries.where('kc').equals(char).toArray()
   return entries
     .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .slice(0, limit)
+    .map((e) => toVocabEntry(e, row.meta))
+}
+
+// Dictionary ids whose writing (or, for kana-only words, reading) is
+// exactly `writing`, and whose readings include `reading` if one is given.
+// Used to link imported rows to the one dictionary item for that word.
+export const exactEntryIds = async (db: DictionaryDb, writing: string, reading?: string): Promise<string[]> => {
+  const w = writing.trim()
+  if (!w) return []
+  const entries = await db.entries.where('jk').equals(matchKey(w)).toArray()
+  const r = reading?.trim() ? matchKey(reading) : undefined
+  return [...new Map(entries.map((e) => [e.i, e])).values()]
+    .filter((e) => e.k.some(([t]) => t === w) || (e.k.length === 0 && e.r.some(([kana]) => kana === w)))
+    .filter((e) => r === undefined || e.r.some(([kana]) => matchKey(kana) === r))
+    .map((e) => `jmdict-${e.i}`)
+}
+
+// Common words that sound alike: same first two kana and a similar
+// length (for multiple-choice options).
+export const similarSounding = async (db: DictionaryDb, reading: string, limit = 20): Promise<VocabEntry[]> => {
+  const row = await jmdictRow(db)
+  if (!row) return []
+  const key = matchKey(reading)
+  const prefix = [...key].slice(0, 2).join('')
+  if (!prefix) return []
+  const entries = await db.entries.where('jk').startsWith(prefix).limit(2000).toArray()
+  const length = [...key].length
+  return [...new Map(entries.map((e) => [e.i, e])).values()]
+    .filter((e) => e.rank < 100 && e.jk.some((k) => k.startsWith(prefix) && Math.abs([...k].length - length) <= 1))
+    .sort((a, b) => a.rank - b.rank)
     .slice(0, limit)
     .map((e) => toVocabEntry(e, row.meta))
 }

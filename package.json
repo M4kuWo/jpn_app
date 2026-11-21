@@ -20,13 +20,18 @@
     "@fontsource/nunito": "5.3.0",
     "@fontsource/yomogi": "5.3.0",
     "dexie": "4.4.6",
+    "fflate": "0.8.3",
+    "fzstd": "0.1.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "sql.js": "1.15.2",
+    "ts-fsrs": "6.0.0",
     "wanakana": "5.3.1"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "@types/sql.js": "1.4.11",
     "@vitejs/plugin-react": "6.1.2",
     "fake-indexeddb": "6.2.5",
     "tsx": "4.23.15",

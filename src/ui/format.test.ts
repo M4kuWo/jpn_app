@@ -16,9 +16,10 @@ describe('describeBackup', () => {
     const backup = {
       savedItems: [{}, {}], notes: [{}], decks: [], reviewStates: [{}, {}, {}], reviewLogs: [{}],
       kanaQuizAttempts: [{}, {}],
+      learnerCards: [{}],
     } as unknown as Backup
     expect(describeBackup(backup)).toBe(
-      '2 saved words, 1 note, 0 decks, 3 review cards, 1 past answer, 2 kana quiz answers',
+      '2 saved words, 1 note, 0 decks, 3 review cards, 1 past answer, 2 kana quiz answers, 1 own card',
     )
   })
 })

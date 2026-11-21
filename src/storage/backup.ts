@@ -2,6 +2,7 @@ import type {
   Deck,
   KanaQuizAttempt,
   Learner,
+  LearnerCard,
   LearnerNote,
   ReviewLog,
   ReviewState,
@@ -14,10 +15,11 @@ import type { AppDb } from './db'
 // content is not included; items are referenced by id.
 //
 // Version history: 1 (2026-10-30) had no kana quiz history; 2 (2026-11-20)
-// adds `kanaQuizAttempts`. Version 1 files still import (as no quiz history).
+// adds `kanaQuizAttempts`; 3 (2026-11-21) adds `learnerCards`. Older files
+// still import, with the newer lists empty.
 
 export const backupFormat = 'jpn-app-backup'
-export const backupVersion = 2
+export const backupVersion = 3
 
 export type Backup = {
   format: typeof backupFormat
@@ -30,6 +32,7 @@ export type Backup = {
   reviewStates: ReviewState[]
   reviewLogs: ReviewLog[]
   kanaQuizAttempts: KanaQuizAttempt[]
+  learnerCards: LearnerCard[]
 }
 
 export const exportLearnerData = async (
@@ -39,7 +42,7 @@ export const exportLearnerData = async (
 ): Promise<Backup> =>
   db.transaction(
     'r',
-    [db.learners, db.savedItems, db.notes, db.decks, db.reviewStates, db.reviewLogs, db.kanaQuizAttempts],
+    [db.learners, db.savedItems, db.notes, db.decks, db.reviewStates, db.reviewLogs, db.kanaQuizAttempts, db.learnerCards],
     async () => {
       const learner = await db.learners.get(learnerId)
       if (!learner) throw new Error(`No learner with id "${learnerId}"`)
@@ -56,6 +59,7 @@ export const exportLearnerData = async (
         reviewStates: await db.reviewStates.where('learnerId').equals(learnerId).toArray(),
         reviewLogs: logs.map(({ id: _id, ...log }) => log), // ids are local to this device
         kanaQuizAttempts: attempts.map(({ id: _id, ...a }) => a),
+        learnerCards: await db.learnerCards.where('learnerId').equals(learnerId).toArray(),
       }
     },
   )
@@ -90,11 +94,19 @@ export const parseBackup = (input: unknown): Backup => {
   const raw = typeof input === 'string' ? (JSON.parse(input) as unknown) : input
   if (!isRecord(raw)) return fail('not a JSON object')
   if (raw.format !== backupFormat) fail('this is not a backup from this app')
-  if (raw.version !== 1 && raw.version !== backupVersion) {
+  if (raw.version !== 1 && raw.version !== 2 && raw.version !== backupVersion) {
     fail(`unsupported version ${String(raw.version)}`)
   }
   // Version 1 had no kana quiz history: upgrade a copy, never the caller's object.
-  const data = raw.version === 1 ? { ...raw, version: backupVersion, kanaQuizAttempts: [] } : raw
+  const data =
+    raw.version === backupVersion
+      ? raw
+      : {
+          ...raw,
+          version: backupVersion,
+          kanaQuizAttempts: raw.version === 1 ? [] : raw.kanaQuizAttempts,
+          learnerCards: [],
+        }
   if (!isRecord(data.learner)) return fail('missing learner')
   requireStrings(data.learner, ['id', 'goal', 'level'], 'learner')
   const learnerId = data.learner.id as string
@@ -106,6 +118,7 @@ export const parseBackup = (input: unknown): Backup => {
     requireList(data, 'reviewStates', ['learnerId', 'itemId', 'skill', 'due', 'schedulerId']),
     requireList(data, 'reviewLogs', ['learnerId', 'itemId', 'skill', 'reviewedAt', 'grade']),
     requireList(data, 'kanaQuizAttempts', ['learnerId', 'kanaId', 'script', 'questionType', 'answeredAt']),
+    requireList(data, 'learnerCards', ['id', 'learnerId', 'homeDeckId', 'createdAt']),
   ]
   // Every record must belong to the learner in the file.
   for (const list of lists) {
@@ -123,9 +136,11 @@ export const importLearnerData = async (db: AppDb, input: unknown): Promise<Back
   const learnerId = backup.learner.id
   await db.transaction(
     'rw',
-    [db.learners, db.savedItems, db.notes, db.decks, db.reviewStates, db.reviewLogs, db.kanaQuizAttempts],
+    [db.learners, db.savedItems, db.notes, db.decks, db.reviewStates, db.reviewLogs, db.kanaQuizAttempts, db.learnerCards],
     async () => {
-      const tables = [db.savedItems, db.notes, db.decks, db.reviewStates, db.reviewLogs, db.kanaQuizAttempts]
+      const tables = [
+        db.savedItems, db.notes, db.decks, db.reviewStates, db.reviewLogs, db.kanaQuizAttempts, db.learnerCards,
+      ]
       for (const table of tables) {
         await table.where('learnerId').equals(learnerId).delete()
       }
@@ -136,6 +151,7 @@ export const importLearnerData = async (db: AppDb, input: unknown): Promise<Back
       await db.reviewStates.bulkAdd(backup.reviewStates)
       await db.reviewLogs.bulkAdd(backup.reviewLogs)
       await db.kanaQuizAttempts.bulkAdd(backup.kanaQuizAttempts)
+      await db.learnerCards.bulkAdd(backup.learnerCards)
     },
   )
   return backup

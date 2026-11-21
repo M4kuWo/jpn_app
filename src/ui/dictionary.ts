@@ -14,6 +14,7 @@ import {
   importKanjidic,
   readStatus,
   searchStoredDictionary,
+  similarSounding,
   wordsWithKanji,
 } from '../storage/dictionaryStore'
 
@@ -121,3 +122,5 @@ export const findKanji = (char: string): Promise<Kanji | undefined> => getKanji(
 export const findKanjiList = (chars: string[]): Promise<Kanji[]> => getKanjiList(dictionaryDb, chars)
 
 export const findWordsWithKanji = (char: string): Promise<VocabEntry[]> => wordsWithKanji(dictionaryDb, char)
+
+export const findSimilarSounding = (reading: string): Promise<VocabEntry[]> => similarSounding(dictionaryDb, reading)

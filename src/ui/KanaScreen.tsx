@@ -15,8 +15,8 @@ const modes: { mode: Mode; label: string }[] = [
 ]
 
 // The Kana tab: chart, quizzes and per-kana stats.
-export const KanaScreen = () => {
-  const [mode, setMode] = useState<Mode>('chart')
+export const KanaScreen = ({ initialMode = 'chart' }: { initialMode?: Mode }) => {
+  const [mode, setMode] = useState<Mode>(initialMode)
   // Set when Stats starts a quiz directly ("practise weak kana").
   const [quickStart, setQuickStart] = useState<{ setup: QuizSetup; items?: QuizItem[] } | undefined>()
 

@@ -1,19 +1,13 @@
 import { useEffect, useState } from 'react'
 import { type Backup, exportLearnerData, importLearnerData, parseBackup } from '../storage/backup'
 import { appDb, localLearnerId } from './appDb'
+import { downloadText } from './download'
 import { backupFileName, describeBackup } from './format'
 
 type Message = { kind: 'ok' | 'error'; text: string }
 
-const downloadJson = (data: unknown, fileName: string) => {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  link.click()
-  URL.revokeObjectURL(url)
-}
+const downloadJson = (data: unknown, fileName: string) =>
+  downloadText(JSON.stringify(data, null, 2), fileName, 'application/json')
 
 export const BackupScreen = ({ onImported }: { onImported: () => void }) => {
   const [current, setCurrent] = useState<Backup | null>(null)

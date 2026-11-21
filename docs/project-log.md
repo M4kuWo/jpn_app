@@ -397,3 +397,168 @@ kanji cards, kanji page 食, word 食事 with its kanji tiles. Not verified:
 the full back-button path and the Sources KANJIDIC2 text, because the
 Chrome extension disconnected; the dictionary test data on that dev port
 was not cleared for the same reason.
+
+## 2026-11-21 -- T3a: decks and the learner's own cards
+
+User said commit T2 (1509604 on `tools-track`) and move to the next task:
+T3, decks and flashcards, split into T3a-T3e (own cards and decks;
+question types; CSV/Anki import; FSRS; home screen and stats).
+
+- **Model:** `LearnerCard` is its own type (`origin: 'learner'`, never a
+  `VocabEntry`), with Anki-style fields. Each deck may carry a `layout`:
+  named fields, which side shows them, and roles (japanese / reading /
+  meaning) so quizzes know what to ask. Cards keep per-field `sources`
+  (copied from a named source, AI-written, imported); a deck can carry
+  `madeOnRequest`, labelled "Made by Claude on request; check against the
+  source" (content.md, kind 3). A card belongs to one home deck, whose
+  layout names its fields; other decks may list it too.
+- **One queue kept:** decks only list item ids. Adding to a deck gives
+  each item a review card per deck skill unless it has one; a word in two
+  decks is one item. Removing from a deck keeps history. Deleting a card
+  removes everything stored about it (deletion control). Deleting a deck
+  deletes its own cards; its dictionary words keep being reviewed unless
+  the learner ticks "also stop reviewing", which still keeps saved words
+  and words in other decks.
+- **Storage:** Dexie v3 adds `learnerCards`; backup format v3 includes
+  them (v1/v2 still import). Field names can't be renamed while a deck has
+  cards of its own (renaming would orphan values); adding fields and
+  changing sides and roles is allowed.
+- **Review:** dictionary words and cards become one "study item" view.
+  Each skill asks its own way when the item has the fields (reading:
+  kanji → reading; production: meaning → Japanese; listening: audio),
+  otherwise it falls back to the card's front. TTS only reads kana: a
+  card with kanji and no reading gets no audio (TTS may misread kanji).
+  Found in the browser check: production prompts for dictionary words
+  listed every sense (水 included two sumo senses); prompts now use the
+  first sense, and the answer still shows all of them. Answers no longer
+  repeat what the prompt showed.
+- **UI:** the Review tab became **Study** (review everything due + deck
+  list + create deck). Deck page: study the deck (filtered queue), skills,
+  items (open words, edit/delete own cards, remove words), add own card,
+  card-field editor, delete with confirmation. Word pages have "Add to
+  deck". Back button follows the path across decks, words and kanji.
+Verified: `npm test` 133/133, typecheck clean. In Chrome at phone width:
+T2's back path (search → word → kanji → word → search), create deck, add
+two own cards, add 水 from its word page, study the deck (meaning and
+production prompts for cards and a dictionary word), card-field editor
+locking, delete deck with "stop reviewing"; no console errors.
+
+## 2026-11-21 -- T3b: answer modes for decks
+
+- Each deck has an answer mode: flip (default), multiple choice, typed, or
+  automatic (choice while an item is new or just failed, typing once
+  remembered; reads the ladder scheduler's step, to revisit with FSRS in
+  T3d). Cards that can't be asked a skill's own way (e.g. no reading)
+  fall back to flip.
+- **Grading** (tools-track): wrong → Again, right → Good, right but slow
+  (choice > 8 s, typed > 15 s) → Hard. The suggested grade and next
+  interval are shown on the Next button; "Grade it myself" opens the four
+  buttons; a wrong typed answer can be counted as a typo.
+- **Typed answers:** English meanings accept any listed meaning, ignoring
+  case, punctuation, bracketed notes and a leading "to/a/the". Japanese
+  answers: romaji becomes kana while typing (WanaKana `toKana`, IME mode
+  so a final "n" waits); any kana spelling of the reading counts, as does
+  the exact writing typed with an IME.
+- **Multiple choice** (`src/domain/answers.ts`): candidates for different
+  reasons (same deck = topic; common words sharing a kanji = shape; common
+  words with the same first two kana and similar length = sound), picked
+  round-robin across reasons, same broad part of speech first. Content
+  rules enforced and tested: no option shares a meaning with the answer;
+  no homophones in reading, production or listening questions; options
+  are all different. A wrong pick is explained with the picked item's own
+  data ("You picked 食べ物 · たべもの · food"). If there aren't 3 safe
+  options, the card is asked another way.
+- Found by tests: "same part of speech" compared JMdict's fine-grained
+  texts ("Ichidan verb" ≠ "Godan verb with 'mu' ending"), so verbs never
+  matched; now compares broad classes (noun checked first because "noun
+  or participle which takes the aux. verb suru" contains "verb").
+- Found in the browser: a deck session showed every skill of its words,
+  including skills that belong to other decks; deck sessions and due
+  counts now filter by the deck's skills too. On a phone, the result and
+  Next button landed below the fold; they now scroll into view (instant,
+  because a smooth scroll was cut short by the re-render).
+Verified: `npm test` 153/153, typecheck clean. In Chrome at phone width:
+deck of 5 JMdict words; multiple choice for 食べる (options: 飲む from the
+deck, two words sharing 食), wrong pick feedback; typed meaning "Eat"
+accepted; production typed "sakana" shown as さかな and marked wrong for
+お茶, "ocha" accepted; no console errors.
+
+## 2026-11-21 -- T3c: importing decks (Anki .apkg, CSV) and CSV export
+
+- **Dependencies added** (all MIT, free, versions at least two weeks old):
+  `fflate` 0.8.3 (zip), `sql.js` 1.15.2 (SQLite as WebAssembly, ~1 MB,
+  loaded only when an Anki file is opened), `fzstd` 0.1.1 (zstd), dev
+  `@types/sql.js` 1.4.11. npm's install scripts left unapproved.
+- **Anki** (`src/domain/anki.ts`): reads `collection.anki21b` (zstd, Anki
+  2.1.50+, preferred because newer exports also hold a dummy anki2),
+  `collection.anki21` or `collection.anki2`; note types from the newer
+  `notetypes`/`fields` tables or the older `col.models` JSON. Fields are
+  HTML → text (line breaks kept, sound references dropped, "漢字[かんじ]"
+  kept as written). One deck per note type; field roles guessed from names
+  (Expression/Reading/Meaning, Front/Back, …), changeable afterwards. Not
+  imported, and said so: media files, review history, card templates.
+- **CSV / TSV** (`src/domain/csv.ts`): RFC 4180 parser (quotes, commas and
+  line breaks inside quotes), tab/semicolon detection, BOM and Anki
+  "#separator" lines handled; optional header row. Export of a deck's own
+  cards as CSV.
+- **One item per word on import** (guardrail): a row whose Japanese (and
+  reading, if any; furigana notation understood) matches exactly one
+  JMdict entry joins the deck as that dictionary item, and its other
+  fields become the learner's note on it ("Imported from Anki: x.apkg.
+  Meaning: …"). Ambiguous or unmatched rows become own cards. Duplicates
+  in the file or deck are skipped. Option on by default, needs the
+  dictionary on the device.
+- Found by a test: when a word appeared twice in a file, the note from the
+  first row was lost (a Map keeps the last value); now the first row wins.
+Verified: `npm test` 169/169, typecheck clean, build clean. In Chrome:
+imported a generated zstd .apkg (食べる with furigana and 猫 linked to the
+dictionary, イーブイ an own card, note kept on 食べる, Anki field names as the
+deck layout) and a CSV (all 3 rows linked: JMdict does contain ピカチュウ,
+"Pikachu (Pokémon)"); no console errors. CSV export not clicked in the
+browser (it would save a file to the user's downloads); covered by a
+round-trip test.
+
+## 2026-11-21 -- T3d: FSRS scheduling option
+
+- Added `ts-fsrs` 6.0.0 (MIT; its dependency `@open-spaced-repetition/srs-kit`
+  1.0.0 is BSD-3-Clause, published 2026-10-28). Uses the library's new
+  `DefaultScheduler` API (FSRS-7 default); the older `fsrs()` API still
+  works but is deprecated in v6. Probing found two things the wrapper
+  handles: the card field is `dueAt` (not `due`), and stored cards must be
+  turned back into Date objects ("Expected valid Date fields"), so
+  FSRS data is stored with ISO strings and converted before each review.
+- **Switching keeps your history:** `rescheduleFromHistory` replays every
+  card's logged answers through the chosen scheduler (the review log is
+  append-only for this); cards never answered keep their due date. Runs
+  when switching in Settings, at startup, and after restoring a backup, so
+  a card made by another scheduler can never break a review.
+- Settings → Scheduling: "Simple steps" (fixed ladder) or "FSRS
+  (adaptive)", with a plain description; the learner setting is optional
+  (`scheduling`), so older profiles and backups stay valid.
+- "Automatic" answer mode reads FSRS data too (typing once a card is in
+  FSRS's review state).
+- Sources panel now credits all runtime libraries and their licences.
+Verified: `npm test` 176/176, typecheck clean. In Chrome: switching to FSRS
+rescheduled 15 cards (grade buttons went from 10 min / 1 d / 1 d / 3 d to
+1 min / 14 h / 5 d / 54 d) and back again; no console errors.
+
+## 2026-11-21 -- T3e: Home screen and progress stats; T3 closed
+
+- **Home** is the new first tab and start screen: what's due with "Review
+  now", tiles for every tool (kana chart, kana quiz, dictionary, decks; any
+  order, per tools-track), the three decks with most due, and overall
+  progress. Bottom bar now has five tabs (Home, Kana, Dictionary, Study,
+  Settings); fits at phone width.
+- **Stats** (`src/domain/stats.ts`), scheduler-independent (interval =
+  next due − last answer): cards new / learning / mature (21+ days, Anki's
+  definition), recall over 30 days (answers not "Again" on cards seen
+  before; "–" rather than 0% when there are none), 12-week heatmap of
+  answers per local calendar day, and a 7-day due forecast. No streaks:
+  the brief treats them as diagnostics, not learning outcomes. Shown on
+  Home and per deck (filtered by the deck's items and skills). The heatmap
+  has a text summary and a label per day, so colour never carries meaning
+  alone.
+Verified: `npm test` 183/183, typecheck clean. In Chrome at phone width:
+Home in dark and (first time checked at all) light theme, stats panel,
+Kana-quiz tile opens the quiz; no console errors. Test databases deleted
+afterwards. T3 closed; leftovers in "Deck follow-ups" (P2).

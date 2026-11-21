@@ -168,6 +168,8 @@ export type Learner = {
   goal: 'travel' | 'reading' | 'work' | 'jlpt' | 'custom'
   level: string
   dailyReviewTarget: number
+  // Optional so profiles saved before T3d stay valid; absent = 'ladder'.
+  scheduling?: SchedulingChoice
   display: {
     script: 'kana' | 'kanjiFurigana' | 'gradual'
     romaji: boolean
@@ -178,6 +180,9 @@ export type Learner = {
 }
 
 export type ThemeSetting = 'system' | 'light' | 'dark'
+
+// ladder: fixed steps (1, 3, 7, 16, … days); fsrs: adapts to your memory.
+export type SchedulingChoice = 'ladder' | 'fsrs'
 
 // Typeface for the characters being learned (quiz tiles, chart, prompts).
 export type LearnFont = 'textbook' | 'sans' | 'serif' | 'rounded' | 'handwritten'
@@ -210,8 +215,54 @@ export type Deck = {
   learnerId: string
   name: string
   goal?: string
-  itemIds: string[] // references, never copies
+  itemIds: string[] // references, never copies: dictionary ids and learner card ids
   skills: Skill[] // which skills this deck practises
+  // Optional so decks saved before T3a stay valid.
+  layout?: CardLayout // fields of this deck's own cards
+  answerMode?: AnswerMode // how deck sessions are answered; default 'flip'
+  // Set when Claude made the deck at the learner's request (content.md,
+  // kind 3): the deck is labelled "made by Claude on request, check against
+  // the source", and each field value records its own source.
+  madeOnRequest?: { by: string; date: string; request?: string }
+}
+
+// flip: reveal and grade yourself; choice: 4 options; typed: type the
+// answer; auto: choice while an item is new or weak, typing once stronger.
+export type AnswerMode = 'flip' | 'choice' | 'typed' | 'auto'
+
+// Anki-style note type: named fields, which side shows them, and an
+// optional role so question types know what to ask (e.g. show `japanese`,
+// ask for `meaning`).
+export type FieldRole = 'japanese' | 'reading' | 'meaning'
+
+export type CardLayout = {
+  fields: { name: string; role?: FieldRole }[]
+  front: string[] // field names shown on the front
+  back: string[] // field names shown on the back
+}
+
+// Where one field value came from (content.md: decks made on request record
+// it per field). Absent = typed by the learner.
+export type FieldSource =
+  | { kind: 'learner' }
+  | { kind: 'copied'; source: string; license?: string; ref?: string } // e.g. JMdict, with entry id
+  | { kind: 'aiWritten'; generatedBy: { tool: string; prompt?: string; date: string } }
+  | { kind: 'imported'; from: string } // e.g. 'Anki: Core 2k.apkg', 'CSV: pokemon.csv'
+
+// Learner content (kind 3): a card for something not in the dictionary
+// (a Pokémon name, a line from a game). Its own type, never a VocabEntry,
+// so it can't be mistaken for app content.
+export type LearnerCard = {
+  id: string // 'card-…'
+  kind: 'learnerCard'
+  origin: 'learner'
+  learnerId: string
+  homeDeckId: string // the deck whose layout names its fields; other decks may also list it
+  fields: Record<string, string> // field name → value (names from the home deck's layout)
+  sources?: Record<string, FieldSource>
+  tags: string[]
+  createdAt: string
+  updatedAt: string
 }
 
 // ---- Kana quiz practice ----

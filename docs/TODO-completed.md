@@ -64,3 +64,14 @@ words, words with a kanji; T2d former-JLPT label for kanji. Follow-ups:
 "Radical search" and "Vocab JLPT levels" (P2), "Dictionary follow-ups"
 (P2), "Update dictionary data monthly once deployed" (P2), phone test (P0,
 user).
+
+## T3: decks and flashcards (closed 2026-11-21)
+
+T3a own cards (Anki-style layouts, per-field sources, "made on request"
+label) and decks as filters on the one queue; T3b answer modes (flip,
+multiple choice with shape/sound/topic distractors, typed with romaji→kana,
+automatic) with auto-grading; T3c Anki .apkg and CSV import (dictionary
+words linked to the one item) and CSV export; T3d FSRS option with history
+replay; T3e Home screen and progress stats (heatmap, card stages, recall,
+forecast). Follow-ups: "Deck follow-ups" (P2); "Design system, continued"
+(P1) for motion and empty states.
