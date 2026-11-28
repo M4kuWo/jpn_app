@@ -85,3 +85,12 @@ potential-verb fallback; save with sentence to the one item; "I know this";
 known-word coverage; furigana modes; sentences on entry pages and review
 cards; backup v4. Follow-ups: "Reading helper follow-ups" (P2); phone test
 (P0, user).
+
+## T5: kanji trainer with pen; conjugation, number and counter drills (closed 2026-11-21)
+
+KanjiVG stroke data built and fetched on demand; stroke-order animation on
+kanji pages; writing practice (trace, guided, from memory) with per-stroke
+checking of shape, direction, position and order and pen palm rejection;
+conjugation drills from JMdict word classes; number and counter drills;
+every irregular form from a cited source, gaps left out. Follow-ups:
+"Writing and drill follow-ups" (P2); phone/pen test (P0, user).

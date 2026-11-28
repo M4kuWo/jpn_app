@@ -6,6 +6,8 @@ import { HomeScreen } from './ui/HomeScreen'
 import { KanaScreen } from './ui/KanaScreen'
 import { KanjiScreen } from './ui/KanjiScreen'
 import { ReaderScreen } from './ui/ReaderScreen'
+import { WritingScreen } from './ui/WritingScreen'
+import { DrillScreen } from './ui/DrillScreen'
 import { ReviewScreen } from './ui/ReviewScreen'
 import { SearchScreen } from './ui/SearchScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
@@ -20,6 +22,8 @@ type Screen =
   | { name: 'kana'; mode?: 'chart' | 'quiz' | 'stats' }
   | { name: 'search' }
   | { name: 'reader'; textId?: string }
+  | { name: 'writing'; chars?: string }
+  | { name: 'drills' }
   | { name: 'entry'; entryId: string }
   | { name: 'kanji'; char: string }
   | { name: 'study' }
@@ -92,7 +96,7 @@ export const App = () => {
   }
 
   const tabOf: Record<Screen['name'], TabName> = {
-    home: 'home', kana: 'kana', search: 'search', entry: 'search', kanji: 'search', reader: 'home',
+    home: 'home', kana: 'kana', search: 'search', entry: 'search', kanji: 'search', reader: 'home', writing: 'home', drills: 'home',
     study: 'study', deck: 'study', review: 'study', settings: 'settings',
   }
   // An entry or kanji opened from a deck stays under the Study tab, and
@@ -136,7 +140,11 @@ export const App = () => {
                     ? { name: 'search' }
                     : target === 'reader'
                       ? { name: 'reader' }
-                      : { name: 'study' },
+                      : target === 'writing'
+                        ? { name: 'writing' }
+                        : target === 'drills'
+                          ? { name: 'drills' }
+                          : { name: 'study' },
             )
           }
         />
@@ -150,6 +158,8 @@ export const App = () => {
           onOpenKanji={openKanji}
         />
       )}
+      {learner && screen.name === 'drills' && <DrillScreen />}
+      {learner && screen.name === 'writing' && <WritingScreen key={screen.chars ?? ''} initial={screen.chars} />}
       {learner && screen.name === 'reader' && (
         <ReaderScreen
           textId={screen.textId}
@@ -167,7 +177,13 @@ export const App = () => {
         />
       )}
       {learner && screen.name === 'kanji' && (
-        <KanjiScreen key={screen.char} char={screen.char} onBack={goBack} onOpenEntry={openEntry} />
+        <KanjiScreen
+          key={screen.char}
+          char={screen.char}
+          onBack={goBack}
+          onOpenEntry={openEntry}
+          onWrite={(chars) => openDetail({ name: 'writing', chars })}
+        />
       )}
       {learner && screen.name === 'study' && (
         <StudyScreen onReviewAll={() => openDetail({ name: 'review' })} onOpenDeck={openDeck} />

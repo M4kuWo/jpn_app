@@ -638,3 +638,68 @@ via 会えなかった with its sentence (status → learning), "I know this" (c
 text, the sentence on the review card's back, Sources with the full
 notice; 375 px width in light and dark with no sideways scroll; no
 console errors. Not tried on a real phone yet (P0 item).
+
+## 2026-11-21 -- T5: stroke order, pen writing practice, conjugation/number/counter drills; T5 closed
+
+- **Stroke data**: `npm run strokes:build` (part of `npm run data:build`)
+  turns KanjiVG r20260714 (same pinned SHA-256 as the kana look-alikes;
+  © Ulrich Apel, CC BY-SA 3.0) into 94 files of ~100 KB in
+  `public/strokes/` (git-ignored; 6,703 kana and kanji, 6.6 MB). The app
+  fetches a file when a character is first shown and keeps it in the
+  dictionary database (works offline afterwards; a new release replaces
+  kept files). The SVG path sampler moved from the look-alike script to
+  `src/domain/strokes.ts`. Rerunning that script gave identical output.
+- **Stroke order** (`StrokeOrder.tsx`): animated strokes with numbers,
+  "Next stroke" stepping; no animation when the system asks for reduced
+  motion. Shown on every kanji page with "Practise writing".
+- **Writing practice** (Home → Writing; `WritingPad.tsx`): Pointer Events
+  on an SVG; palm rejection (once a pen touches the pad, touches are
+  ignored); one pointer at a time; `touch-action: none`; coalesced events
+  for fast pen strokes. Modes: trace, guided (stroke shown after 2 misses),
+  from memory (only meaning/readings, or the romaji for kana). Each stroke
+  is checked right away for shape, direction, position and order ("That
+  looks like stroke 2. Stroke 1 comes first."). Character sets: hiragana,
+  katakana, kanji in saved words, or typed.
+- **Checking method**: the first version compared points one-to-one and
+  failed on wobbly drawings, because extra length shifts every later
+  point. It was replaced with the approach of common checkers (Hanzi
+  Writer's matcher): the mean distance from the drawn line to the expected
+  curve and back (so half a stroke fails), the local direction, and the
+  start and end points. Dots (KanjiVG strokes under 20 units; 犬's dot is
+  15) are judged by position. Tests use real KanjiVG strokes with simulated
+  wobble, shifts, reversal and wrong order.
+- **Drills** (Home → Drills; practice only, no scheduling, so no second
+  queue). Typed answers; romaji turns into kana.
+  - Conjugation (`conjugation.ts`): verb/adjective class from JMdict's
+    part-of-speech texts (ichidan, godan, 行く, 問う-type, -aru honorifics,
+    ある, 来る, する incl. する nouns, i-adjectives, いい/良い); forms polite,
+    negative, past, past negative, て, potential, volitional, passive,
+    causative, adverb. Words: your saved words and decks, or a starter
+    list of common words found in JMdict.
+  - Numbers 0 to 99,999,999 and counters つ, 人, 時, 月, 日 (dates), 分, 歳
+    (`numbers.ts`).
+- **Sources for irregular forms** (content.md: never from memory). English
+  Wikipedia (CC BY-SA 4.0), read by a sub-agent that had to say which
+  sections it read word for word. Its first pass relied on page summaries
+  that were wrong (they claimed tables were missing). Only verbatim-read
+  facts were used. Gaps are left out and said so in code and UI:
+  - ある's negative: the source only says あらない is "very rarely used";
+    it doesn't state ない, so ある's negatives aren't drilled.
+  - 問う/請う: the sources disagree (とうて vs also とって), so both are
+    accepted.
+  - な-adjectives: copula forms not confirmed.
+  - 7人 (source lists only しちにん), and 分 for 7 and 9.
+  - 本, 匹, 杯, 個, 枚, 冊, 回: no numbered table; the sound-change table
+    is garbled.
+  - じっぷん/じゅっぷん both accepted via the source's general じゅっ/じっ
+    rule.
+- **Found in Chrome**: Chrome had paused painting (the test page was hidden),
+  so a screenshot showed an old frame. Checking the computed styles showed
+  the hint animation had finished. The hint colour changed from green to
+  the accent colour so it isn't mistaken for "correct".
+Verified: `npm test` 246/246, typecheck clean, build clean. In Chrome at
+375 px (separate port, data deleted afterwards): writing 十 and 口 with
+simulated pen strokes (wrong order, backwards, palm touch ignored, shifted
+stroke accepted, hint after 2 misses, stroke-order animation),
+conjugation (見る past: typed "mita" → みた ✓), counters and numbers; no
+console errors. Not tried with a real pen or phone yet (P0 item).

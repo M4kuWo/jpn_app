@@ -23,7 +23,8 @@ routine), P3 (blocked or parked; check the blocker first).
   see `docs/TODO-completed.md`.
 - [x] **T1b: Kana quizzes.** Done 2026-11-20; see `docs/TODO-completed.md`.
 - [ ] **Try the app on the Android phone (user, at a later step).**
-  `npm run data:build` once (dictionary + reading helper's tokenizer;
+  `npm run data:build` once (dictionary, reading helper's tokenizer and
+  stroke data;
   without them a placeholder set is used), then `npm run dev:phone` and open
   the Network URL in Chrome on the same Wi-Fi. Never tested on a phone yet;
   first dictionary setup downloads ~47 MB, the reading helper ~10 MB.
@@ -41,8 +42,9 @@ Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
   `docs/TODO-completed.md`. Follow-ups: "Deck follow-ups" (P2).
 - [x] **T4: Reading helper.** Done 2026-11-21; see `docs/TODO-completed.md`.
   Follow-ups: "Reading helper follow-ups" (P2).
-- [ ] **T5: Kanji trainer with pen; conjugation, number and counter drills.**
-  KanjiVG stroke order, tracing and checking; palm rejection.
+- [x] **T5: Kanji trainer with pen; conjugation, number and counter drills.**
+  Done 2026-11-21; see `docs/TODO-completed.md`. Follow-ups: "Writing and
+  drill follow-ups" (P2).
 - [ ] **Find a fluent Japanese reviewer (user).** Unblocks the lessons track.
   Until then authored Japanese stays `placeholder`/`unreviewed`.
 
@@ -82,6 +84,13 @@ Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
   from the chosen entry; ん/んだ lookups; run analysis in a Web Worker if long
   texts feel slow on the phone; cloze cards from saved sentences (tools-track
   "cloze"). Background: project log 2026-11-21 (T4).
+- [ ] **Writing and drill follow-ups (from T5).** Needs a fluent reviewer or
+  a fuller cited source: ある's negative, な-adjective forms, 7人 (ななにん?),
+  分 for 7/9, counters 本 匹 杯 個 枚 冊 回. Not built yet: handwriting as an
+  answer mode in reviews (kanji `production` skill), writing/drill history
+  and stats, open "draw to search" (needs a recognizer library, licence
+  check). Try with a real pen (Apple Pencil, Android stylus). Background:
+  project log 2026-11-21 (T5).
 - [ ] **Kana quiz follow-ups (from T1b, 2026-11-20).** Decide whether kana
   join the single review queue (quiz history is practice-only today); い/り
   and other position-based look-alikes the raster method misses; "font

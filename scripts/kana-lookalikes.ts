@@ -19,6 +19,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { basicChart, toKatakanaChar } from '../src/domain/kana.ts'
+import { samplePath } from '../src/domain/strokes.ts'
 
 const [xmlPath, releaseTag, sha256] = process.argv.slice(2)
 if (!xmlPath || !releaseTag || !sha256) {
@@ -28,8 +29,6 @@ if (!xmlPath || !releaseTag || !sha256) {
 
 const xml = readFileSync(xmlPath, 'utf8')
 
-type Point = [number, number]
-
 // KanjiVG stores one <kanji id="kvg:kanji_XXXXX"> block per character.
 const strokePaths = (char: string): string[] => {
   const hex = char.codePointAt(0)!.toString(16).padStart(5, '0')
@@ -37,105 +36,6 @@ const strokePaths = (char: string): string[] => {
   if (start < 0) throw new Error(`KanjiVG has no entry for ${char} (${hex})`)
   const block = xml.slice(start, xml.indexOf('</kanji>', start))
   return [...block.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]!)
-}
-
-// Minimal SVG path parser: the commands KanjiVG uses (M, L, H, V, C, S, Z,
-// upper and lower case). Returns points sampled along the path.
-const samplePath = (d: string): Point[] => {
-  const tokens = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? []
-  const points: Point[] = []
-  let i = 0
-  let cmd = ''
-  let x = 0
-  let y = 0
-  let startX = 0
-  let startY = 0
-  let lastCtrl: Point | null = null
-  const num = () => Number(tokens[i++])
-  const cubic = (p0: Point, p1: Point, p2: Point, p3: Point) => {
-    for (let s = 1; s <= 16; s++) {
-      const t = s / 16
-      const u = 1 - t
-      points.push([
-        u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
-        u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
-      ])
-    }
-  }
-  const line = (to: Point) => {
-    for (let s = 1; s <= 8; s++) {
-      const t = s / 8
-      points.push([x + (to[0] - x) * t, y + (to[1] - y) * t])
-    }
-  }
-  while (i < tokens.length) {
-    if (/[a-zA-Z]/.test(tokens[i]!)) cmd = tokens[i++]!
-    const rel = cmd === cmd.toLowerCase()
-    const ox = rel ? x : 0
-    const oy = rel ? y : 0
-    switch (cmd.toUpperCase()) {
-      case 'M': {
-        x = ox + num()
-        y = oy + num()
-        startX = x
-        startY = y
-        points.push([x, y])
-        cmd = rel ? 'l' : 'L' // further pairs after M are line-tos
-        lastCtrl = null
-        break
-      }
-      case 'L': {
-        const to: Point = [ox + num(), oy + num()]
-        line(to)
-        ;[x, y] = to
-        lastCtrl = null
-        break
-      }
-      case 'H': {
-        const to: Point = [ox + num(), y]
-        line(to)
-        ;[x, y] = to
-        lastCtrl = null
-        break
-      }
-      case 'V': {
-        const to: Point = [x, oy + num()]
-        line(to)
-        ;[x, y] = to
-        lastCtrl = null
-        break
-      }
-      case 'C': {
-        const p1: Point = [ox + num(), oy + num()]
-        const p2: Point = [ox + num(), oy + num()]
-        const p3: Point = [ox + num(), oy + num()]
-        cubic([x, y], p1, p2, p3)
-        lastCtrl = p2
-        ;[x, y] = p3
-        break
-      }
-      case 'S': {
-        // First control point is the reflection of the previous one.
-        const p1: Point = lastCtrl ? [2 * x - lastCtrl[0], 2 * y - lastCtrl[1]] : [x, y]
-        const p2: Point = [ox + num(), oy + num()]
-        const p3: Point = [ox + num(), oy + num()]
-        cubic([x, y], p1, p2, p3)
-        lastCtrl = p2
-        ;[x, y] = p3
-        break
-      }
-      case 'Z': {
-        line([startX, startY])
-        x = startX
-        y = startY
-        lastCtrl = null
-        break
-      }
-      default:
-        throw new Error(`Unsupported path command "${cmd}" in ${d}`)
-    }
-  }
-  return points
 }
 
 const size = 64

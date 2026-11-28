@@ -4,8 +4,14 @@ import type { Kanji, VocabEntry } from '../domain/types'
 import { ContentBadge } from './ContentBadge'
 import { findKanji, findWordsWithKanji, useDictionaryState } from './dictionary'
 import { DictionaryCredit } from './DictionaryCredit'
+import { KanjivgCredit, StrokeOrder } from './StrokeOrder'
 
-type Props = { char: string; onBack: () => void; onOpenEntry: (entryId: string) => void }
+type Props = {
+  char: string
+  onBack: () => void
+  onOpenEntry: (entryId: string) => void
+  onWrite: (chars: string) => void
+}
 
 // Kun readings as published, with the okurigana (after ".") shown lighter:
 // た.べる → た + べる.
@@ -19,7 +25,7 @@ const KunReading = ({ reading }: { reading: string }) => {
   )
 }
 
-export const KanjiScreen = ({ char, onBack, onOpenEntry }: Props) => {
+export const KanjiScreen = ({ char, onBack, onOpenEntry, onWrite }: Props) => {
   const dictState = useDictionaryState()
   const [kanji, setKanji] = useState<Kanji | null | undefined>(undefined)
   const [words, setWords] = useState<VocabEntry[]>([])
@@ -106,6 +112,13 @@ export const KanjiScreen = ({ char, onBack, onOpenEntry }: Props) => {
           </section>
         </>
       )}
+
+      <section className="panel">
+        <h3>Stroke order</h3>
+        <StrokeOrder char={char} />
+        <button className="wide" onClick={() => onWrite(char)}>✍ Practise writing <span lang="ja">{char}</span></button>
+        <KanjivgCredit />
+      </section>
 
       {words.length > 0 && (
         <section>

@@ -6,13 +6,15 @@ import { listDecks } from '../storage/deckStore'
 import { appDb, localLearnerId } from './appDb'
 import { StatsPanel } from './StatsPanel'
 
-export type ToolTarget = 'kanaChart' | 'kanaQuiz' | 'dictionary' | 'reader' | 'study'
+export type ToolTarget = 'kanaChart' | 'kanaQuiz' | 'dictionary' | 'reader' | 'writing' | 'drills' | 'study'
 
 const tools: { target: ToolTarget; glyph: string; label: string; detail: string }[] = [
   { target: 'kanaChart', glyph: 'あ', label: 'Kana chart', detail: 'tap to hear each kana' },
   { target: 'kanaQuiz', glyph: 'ア', label: 'Kana quiz', detail: 'look-alikes, typing, listening' },
   { target: 'dictionary', glyph: '辞', label: 'Dictionary', detail: 'words and kanji' },
   { target: 'reader', glyph: '読', label: 'Reading helper', detail: 'paste text, tap words' },
+  { target: 'writing', glyph: '書', label: 'Writing', detail: 'stroke order, pen practice' },
+  { target: 'drills', glyph: '練', label: 'Drills', detail: 'conjugation, numbers, counters' },
   { target: 'study', glyph: '学', label: 'Decks', detail: 'your cards and imports' },
 ]
 

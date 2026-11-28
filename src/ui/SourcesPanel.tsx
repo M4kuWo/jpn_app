@@ -74,12 +74,13 @@ export const SourcesPanel = () => {
 
       <TokenizerSource />
 
-      <h4>Kana look-alikes: {kanaLookalikeSource.name}</h4>
+      <h4>Stroke order and kana look-alikes: {kanaLookalikeSource.name}</h4>
       <p>
-        Which kana look alike is computed from stroke data in{' '}
+        Stroke order, the strokes your writing is checked against, and which kana look alike all come from{' '}
         <ExternalLink href={kanaLookalikeSource.url}>KanjiVG</ExternalLink> (release {kanaLookalikeSource.release}),{' '}
         {kanaLookalikeSource.copyright}, used under{' '}
-        <ExternalLink href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</ExternalLink>.
+        <ExternalLink href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</ExternalLink>. Data made
+        from it is shared under the same licence. Checking your strokes is this app's own code, not part of KanjiVG.
       </p>
 
       <h4>Fonts</h4>

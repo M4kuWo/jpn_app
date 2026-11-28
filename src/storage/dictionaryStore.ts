@@ -12,6 +12,7 @@ import {
 import { matchKey, type PreparedQuery, prepareQuery, rankEntries } from '../domain/dictionarySearch'
 import { type CompactKanji, type KanjidicMeta, toKanji } from '../domain/kanjidic'
 import type { TokenizerMeta } from '../domain/morphology'
+import type { StrokeChunk } from '../domain/strokes'
 import { entrySpelled, type EntriesByKey } from '../domain/reading'
 import type { Kanji, VocabEntry } from '../domain/types'
 
@@ -33,11 +34,16 @@ type MetaRow =
 // (about 10 MB in all instead of 47 MB).
 export type TokenizerFile = { name: string; version: string; gz: Uint8Array }
 
+// One KanjiVG stroke file (characters grouped by code point), kept after
+// first use so stroke order works offline.
+export type StrokeChunkRow = { name: string; release: string; data: StrokeChunk }
+
 export type DictionaryDb = Dexie & {
   entries: EntityTable<StoredEntry, 'i'>
   kanji: EntityTable<CompactKanji, 'c'>
   meta: EntityTable<MetaRow, 'key'>
   tokenizerFiles: EntityTable<TokenizerFile, 'name'>
+  strokeChunks: EntityTable<StrokeChunkRow, 'name'>
 }
 
 const jmdictRow = async (db: DictionaryDb) => {
@@ -53,6 +59,8 @@ export const createDictionaryDb = (name = 'jpn-app-dictionary'): DictionaryDb =>
   db.version(2).stores({ entries: 'i, *jk, *ek, *kc', kanji: 'c', meta: 'key' })
   // 2026-11-21 (T4): the reading helper's tokenizer dictionary. Only adds a table.
   db.version(3).stores({ tokenizerFiles: 'name' })
+  // 2026-11-21 (T5): KanjiVG stroke files, fetched as characters are opened.
+  db.version(4).stores({ strokeChunks: 'name' })
   return db
 }
 
