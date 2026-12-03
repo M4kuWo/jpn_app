@@ -22,6 +22,10 @@
   --warning-text: #6b5510;
   --personal: #eaf2ff;
   --radius: 20px;
+  /* Motion: short and gentle; off with reduced motion (see "Motion" below). */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --duration-quick: 120ms;
+  --duration: 220ms;
   --font-ui: 'Nunito', system-ui, sans-serif;
   /* Ordinary Japanese UI text uses the device's own Japanese font. */
   --font-ja: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif;
@@ -386,10 +390,6 @@ button.danger { background: var(--wrong); color: var(--surface); box-shadow: 0 4
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  button, .progress > div { transition: none; }
-}
-
 /* Study fields (review answers, learner cards) */
 .study-fields { display: grid; gap: 8px; text-align: left; }
 .study-fields.big { text-align: center; }
@@ -535,10 +535,6 @@ button.rw.selected { background: var(--chip); outline: 2px solid var(--accent); 
 .writing-summary .learn { font-size: 1.6rem; }
 .mode-choice { border: 0; padding: 0; margin: 12px 0 0; }
 .mode-choice legend { font-weight: 800; }
-@media (prefers-reduced-motion: reduce) {
-  .stroke-svg.animate .stroke:not(.ghost), .stroke.hint { animation: none; stroke-dashoffset: 0; }
-  .stroke-svg.animate .stroke-number { animation: none; opacity: 1; }
-}
 
 /* Drills (T5) */
 .drill-prompt { margin: 8px 0; }
@@ -548,3 +544,53 @@ button.rw.selected { background: var(--chip); outline: 2px solid var(--accent); 
 .feedback-line.wrong { color: var(--wrong-text); }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 12px; }
 .review-card form input { width: 100%; box-sizing: border-box; font-size: 1.3rem; text-align: center; margin-top: 8px; }
+
+/* Empty states: one look for "nothing here yet" (EmptyState.tsx) */
+.empty-state { text-align: center; padding: 20px 8px 8px; }
+.empty-state h3 { margin: 8px 0 4px; }
+.empty-state .muted p { margin: 4px 0; }
+.empty-state .row { margin-top: 14px; }
+.empty-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--accent);
+  font-size: 2.6rem;
+  box-shadow: 0 4px 0 var(--shadow);
+}
+.empty-state.done .empty-glyph { background: var(--correct-bg); color: var(--correct-text); }
+.panel > .empty-state:first-child { padding-top: 4px; }
+
+/* Motion. Feedback motion always comes with colour + icon + text, never alone. */
+.screen { animation: rise-in var(--duration) var(--ease-out); }
+.answer, .feedback, .empty-state { animation: rise-in var(--duration) var(--ease-out); }
+.empty-state.done .empty-glyph { animation: pop 360ms var(--ease-out); }
+.feedback.correct, .input-correct, button.option.correct, .feedback-line.ok { animation: pop 260ms var(--ease-out); }
+.feedback.wrong, .input-wrong, button.option.wrong, .feedback-line.wrong, .writing-feedback.wrong { animation: nudge 320ms ease-in-out; }
+button.tab .tab-glyph { transition: transform var(--duration) var(--ease-out); }
+button.tab.active .tab-glyph { transform: translateY(-2px) scale(1.08); }
+.panel, button.result, .tool-tile { transition: border-color var(--duration-quick) ease, background-color var(--duration-quick) ease; }
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes pop { 40% { transform: scale(1.04); } }
+@keyframes nudge { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+
+/* Reduced motion, from the device setting or Settings → Motion: everything
+   jumps straight to its end state (stroke order shows all strokes at once). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+:root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before, :root[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

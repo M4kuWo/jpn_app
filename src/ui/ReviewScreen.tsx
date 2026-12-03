@@ -10,6 +10,7 @@ import { ContextReminder } from './ContextSentences'
 import { formatInterval } from './format'
 import { canSpeak, hasJapaneseVoice, speakJapanese } from './speech'
 import { loadStudyItems } from './studyItems'
+import { EmptyState } from './EmptyState'
 
 const grades: { grade: Grade; label: string; key: string }[] = [
   { grade: 'again', label: 'Again', key: '1' },
@@ -201,24 +202,30 @@ export const ReviewScreen = ({
     return (
       <section>
         {header}
-        <div className="panel center-text">
-          <h2 className="small">{doneCount > 0 ? 'Session done' : 'Nothing due'}</h2>
-          <p className="muted">
-            {doneCount > 0
-              ? `You reviewed ${doneCount} card${doneCount === 1 ? '' : 's'}. Cards marked “Again” come back in about 10 minutes.`
-              : waiting > 0
-                ? ''
-                : deck
-                  ? 'Nothing in this deck is due right now.'
-                  : 'Save words from the dictionary or add cards to a deck and they will show up here.'}
-          </p>
-          {waiting > 0 && (
-            <p className="chip warning">
-              {waiting} due card{waiting === 1 ? ' is' : 's are'} waiting for the dictionary to be set up on this
-              device. Open the Dictionary tab to start it.
-            </p>
-          )}
-          <button className="secondary" onClick={() => void load()}>Check again</button>
+        <div className="panel">
+          <EmptyState
+            glyph={doneCount > 0 ? '✓' : '休'}
+            tone={doneCount > 0 ? 'done' : 'calm'}
+            title={doneCount > 0 ? 'Session done' : 'Nothing due'}
+            actions={[{ label: 'Check again', onClick: () => void load(), secondary: true }]}
+          >
+            {doneCount > 0 ? (
+              <p>
+                You reviewed {doneCount} card{doneCount === 1 ? '' : 's'}. Cards marked “Again” come back in about 10
+                minutes.
+              </p>
+            ) : waiting > 0 ? null : deck ? (
+              <p>Nothing in this deck is due right now.</p>
+            ) : (
+              <p>Save words from the dictionary or add cards to a deck, and they show up here when they’re due.</p>
+            )}
+            {waiting > 0 && (
+              <p className="chip warning">
+                {waiting} due card{waiting === 1 ? ' is' : 's are'} waiting for the dictionary to be set up on this
+                device. Open the Dictionary tab to start it.
+              </p>
+            )}
+          </EmptyState>
         </div>
       </section>
     )

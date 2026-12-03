@@ -176,10 +176,14 @@ export type Learner = {
     // Optional so profiles saved before these settings existed stay valid.
     theme?: ThemeSetting
     learnFont?: LearnFont
+    motion?: MotionSetting
   }
 }
 
 export type ThemeSetting = 'system' | 'light' | 'dark'
+
+// system: animate unless the device asks for reduced motion; reduced: never.
+export type MotionSetting = 'system' | 'reduced'
 
 // ladder: fixed steps (1, 3, 7, 16, … days); fsrs: adapts to your memory.
 export type SchedulingChoice = 'ladder' | 'fsrs'

@@ -4,6 +4,7 @@ import { computeStats, type Stats } from '../domain/stats'
 import type { Deck } from '../domain/types'
 import { listDecks } from '../storage/deckStore'
 import { appDb, localLearnerId } from './appDb'
+import { EmptyState } from './EmptyState'
 import { StatsPanel } from './StatsPanel'
 
 export type ToolTarget = 'kanaChart' | 'kanaQuiz' | 'dictionary' | 'reader' | 'writing' | 'drills' | 'study'
@@ -50,20 +51,41 @@ export const HomeScreen = ({
     })()
   }, [])
 
+  // Nothing saved and nothing ever reviewed: show a welcome instead of zeros.
+  const fresh = stats !== null && stats.cards.new + stats.cards.learning + stats.cards.mature === 0 && stats.reviewedToday === 0
+
   return (
     <section>
-      <div className="panel center-text">
-        <h2 className="small">Today</h2>
-        {stats && (
-          <p className="muted">
-            {stats.dueNow > 0 ? `${stats.dueNow} review${stats.dueNow === 1 ? '' : 's'} due.` : 'Nothing due right now.'}{' '}
-            {stats.reviewedToday > 0 && `${stats.reviewedToday} answered today.`}
-          </p>
-        )}
-        <button className="wide" onClick={onReview} disabled={!stats || stats.dueNow === 0}>
-          Review now
-        </button>
-      </div>
+      {fresh ? (
+        <div className="panel">
+          <EmptyState
+            glyph="始"
+            title="Welcome"
+            actions={[
+              { label: 'Start with kana', onClick: () => onOpen('kanaChart') },
+              { label: 'Search the dictionary', onClick: () => onOpen('dictionary'), secondary: true },
+            ]}
+          >
+            <p>
+              Nothing to review yet. Save words from the dictionary or make a deck, and they come back here when
+              they’re due. Every tool below works on its own, in any order.
+            </p>
+          </EmptyState>
+        </div>
+      ) : (
+        <div className="panel center-text">
+          <h2 className="small">Today</h2>
+          {stats && (
+            <p className="muted">
+              {stats.dueNow > 0 ? `${stats.dueNow} review${stats.dueNow === 1 ? '' : 's'} due.` : 'Nothing due right now.'}{' '}
+              {stats.reviewedToday > 0 && `${stats.reviewedToday} answered today.`}
+            </p>
+          )}
+          <button className="wide" onClick={onReview} disabled={!stats || stats.dueNow === 0}>
+            Review now
+          </button>
+        </div>
+      )}
 
       <div className="tool-grid">
         {tools.map((t) => (
@@ -91,7 +113,7 @@ export const HomeScreen = ({
         </section>
       )}
 
-      {stats && <StatsPanel stats={stats} title="Your progress" />}
+      {stats && !fresh && <StatsPanel stats={stats} title="Your progress" />}
     </section>
   )
 }

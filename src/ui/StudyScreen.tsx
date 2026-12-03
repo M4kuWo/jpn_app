@@ -5,6 +5,7 @@ import { listDecks } from '../storage/deckStore'
 import { loadDueReviews, saveDeck } from '../storage/learnerStore'
 import { appDb, localLearnerId, newId, scheduler } from './appDb'
 import { ImportDeckPanel } from './ImportDeckPanel'
+import { EmptyState } from './EmptyState'
 
 type DeckRow = { deck: Deck; due: number }
 
@@ -71,9 +72,12 @@ export const StudyScreen = ({
       <h3>Your decks</h3>
       {rows === null && <p className="muted">Loading…</p>}
       {rows?.length === 0 && (
-        <p className="muted">
-          No decks yet. A deck groups words from the dictionary and cards you write yourself, like names from a game.
-        </p>
+        <EmptyState glyph="学" title="No decks yet">
+          <p>
+            A deck groups words from the dictionary and cards you write yourself, like names from a game. Name one
+            below, or import an Anki or CSV file.
+          </p>
+        </EmptyState>
       )}
       <ul className="results">
         {rows?.map(({ deck, due }) => (

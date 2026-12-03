@@ -94,3 +94,23 @@ checking of shape, direction, position and order and pen palm rejection;
 conjugation drills from JMdict word classes; number and counter drills;
 every irregular form from a cited source, gaps left out. Follow-ups:
 "Writing and drill follow-ups" (P2); phone/pen test (P0, user).
+
+## Design system, continued (closed 2026-11-28)
+
+Tokens, light/dark and fonts (T1a) and the home screen (T3e) came first;
+this closed it with gentle motion (screen fade-in, answer pop/nudge, motion
+tokens), one reduced-motion rule set for the device setting and a new
+Settings → Motion choice, and a shared empty-state component used across
+Home, review, Study, decks, dictionary and drills. Detail: project log
+2026-11-28. Follow-up: search during dictionary import ("Dictionary
+follow-ups", P2).
+
+## Re-evaluate the methodology parts left out on 2026-10-13 (closed 2026-12-02)
+
+Asked to re-run `check_assumptions.py` after ~5-10 sessions and decide on
+the sub-agent re-read rule (A2), mandatory `read_full.py` receipts (A3),
+instruction-file edit scripts (A6) and the measurement kit (A4). Result on
+Claude Code 2.1.334: none added (A2 inconclusive, docs unchanged; A3 holds
+but no required read is large enough to be cut; A4 works but costs agents
+nobody needs; A6 CLAUDE.md still editable). Detail: project log 2026-12-02.
+Revisit if a must-read-in-full file passes ~10k words.

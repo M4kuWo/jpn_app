@@ -703,3 +703,64 @@ simulated pen strokes (wrong order, backwards, palm touch ignored, shifted
 stroke accepted, hint after 2 misses, stroke-order animation),
 conjugation (見る past: typed "mita" → みた ✓), counters and numbers; no
 console errors. Not tried with a real pen or phone yet (P0 item).
+
+## 2026-11-28 -- Design system finished: motion and empty states
+
+User said commit T5 and go ahead with the next step (TODO P1 "Design
+system, continued": motion, empty states). Built:
+- **Motion** (`src/styles.css`, "Motion"): tokens `--ease-out`,
+  `--duration-quick` (120 ms), `--duration` (220 ms). Each screen fades up
+  6 px when opened (App wraps screens in a `.screen` div keyed by screen and
+  item id); review answers, feedback panels and empty states rise in;
+  correct answers (options, typed inputs, feedback) get a small pop, wrong
+  ones a short sideways nudge. Motion never carries meaning on its own:
+  colour + icon + text stay as before. The active tab glyph lifts slightly.
+- **Reduced motion**: one rule set makes every animation and transition jump
+  to its end state, with delays removed (stroke order shows all strokes at
+  once, as before). It applies with the device's reduce-motion setting or a
+  new Settings → Motion choice ("Follow device" / "Reduced"), stored as the
+  optional `display.motion` so older profiles and backups stay valid. It
+  replaces the two separate reduced-motion blocks from T1a and T5.
+- **Empty states** (`src/ui/EmptyState.tsx`): one component (large
+  character in a round badge, title, a line on what fills the space, up to
+  two actions; a green ✓ variant for a finished session). Used for: Home on
+  first run ("Welcome" with "Start with kana" / "Search the dictionary";
+  the zero-filled progress panel is hidden until there is something to show),
+  review "Nothing due" / "Session done", Study with no decks, an empty deck,
+  dictionary before typing and with no matches (no longer shown when the
+  query matched kanji), and drills with every option unticked. The badge
+  characters reuse the tab and tool glyphs (学, 辞, 練), plus 始 and 休;
+  they're decoration, hidden from screen readers.
+Verified: `npm test` 246/246, typecheck and build clean. In Chrome (fresh
+test database, dark theme): welcome on Home, no-decks, dictionary empty and
+no-match states, drills with nothing ticked, a 2-card review ending in
+"Session done"; Settings → Reduced sets `data-motion` and animation
+durations drop to ~0; no console errors. Test databases deleted afterwards.
+Noticed, not changed: while the dictionary is importing, the search keeps
+restarting on every progress update, so results (and "No matches") only
+appear once the import finishes or pauses. Not yet tried on a phone.
+
+## 2026-12-02 -- Lean context methodology re-evaluated; nothing added
+
+User asked to apply the lean-context-methodology skill "if we didn't
+already". It was applied on 2026-10-13 (entry above), so this was the
+P2 re-evaluation of the parts left out then, not a restructure.
+`check_assumptions.py` on Claude Code 2.1.334:
+- A1 (full CLAUDE.md injected): HOLDS (850 words injected = file size).
+  CLAUDE.md is still 850 words; no split needed.
+- A2 (stale sub-agent snapshot): INCONCLUSIVE (no session committed
+  CLAUDE.md mid-session and then spawned a sub-agent). Docs still say
+  sub-agents load CLAUDE.md at spawn -> re-read rule stays out.
+- A3 (large outputs truncated): HOLDS, 208 truncation/persisted-output
+  markers in recent transcripts, but none found on a required full read:
+  every must-read-in-full file is under 3,000 words (product-brief 2,886,
+  tools-track 1,510, content.md 860) and comes back whole -> `read_full.py`
+  stays optional. Revisit if a required file passes ~10k words.
+- A4 (transcripts parse): HOLDS -> measurement kit possible, but not
+  installed: ~0.5-0.7% of a weekly limit per agent, and no question
+  needs proof.
+- A5: `.claude/rules/` with `paths:` still used for code-area rules.
+- A6: CLAUDE.md is still directly editable -> edit scripts stay out.
+Decision (user agreed): no changes to CLAUDE.md, conventions or scripts;
+the P2 re-evaluation item is closed. Sizes today: TODO 908 words,
+project-log ~7,100 (bounded reading keeps startup cost flat).

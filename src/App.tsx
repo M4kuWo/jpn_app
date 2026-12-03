@@ -31,6 +31,10 @@ type Screen =
   | { name: 'review'; deck?: Deck }
   | { name: 'settings' }
 
+// Identifies what is on screen, so opening another word or deck counts as a new screen.
+const screenKey = (s: Screen) =>
+  [s.name, 'entryId' in s ? s.entryId : '', 'char' in s ? s.char : '', 'deckId' in s ? s.deckId : '', 'textId' in s ? s.textId ?? '' : '', 'mode' in s ? s.mode ?? '' : ''].join(':')
+
 type TabName = 'home' | 'kana' | 'search' | 'study' | 'settings'
 
 const tabs: { name: TabName; label: string; glyph: string }[] = [
@@ -41,7 +45,7 @@ const tabs: { name: TabName; label: string; glyph: string }[] = [
   { name: 'settings', label: 'Settings', glyph: '設' },
 ]
 
-// Theme and learning font are set on <html> so CSS tokens can follow them.
+// Theme, motion and learning font are set on <html> so CSS tokens can follow them.
 const applyDisplay = (display: Learner['display']) => {
   const root = document.documentElement
   const theme = display.theme ?? 'system'
@@ -49,6 +53,8 @@ const applyDisplay = (display: Learner['display']) => {
   else root.dataset.theme = theme
   const font = display.learnFont ?? defaultLearnFont
   root.dataset.learnFont = font
+  if (display.motion === 'reduced') root.dataset.motion = 'reduced'
+  else delete root.dataset.motion
   void loadLearnFont(font)
 }
 
@@ -126,106 +132,109 @@ export const App = () => {
     <main className="app">
       {error && <p className="chip warning">Could not open local storage: {error}</p>}
 
-      {learner && screen.name === 'home' && (
-        <HomeScreen
-          onReview={() => openDetail({ name: 'review' })}
-          onOpenDeck={openDeck}
-          onOpen={(target) =>
-            setScreen(
-              target === 'kanaChart'
-                ? { name: 'kana', mode: 'chart' }
-                : target === 'kanaQuiz'
-                  ? { name: 'kana', mode: 'quiz' }
-                  : target === 'dictionary'
-                    ? { name: 'search' }
-                    : target === 'reader'
-                      ? { name: 'reader' }
-                      : target === 'writing'
-                        ? { name: 'writing' }
-                        : target === 'drills'
-                          ? { name: 'drills' }
-                          : { name: 'study' },
-            )
-          }
-        />
-      )}
-      {learner && screen.name === 'kana' && <KanaScreen key={screen.mode ?? 'chart'} initialMode={screen.mode} />}
-      {learner && screen.name === 'search' && (
-        <SearchScreen
-          query={query}
-          onQueryChange={setQuery}
-          onOpen={openEntry}
-          onOpenKanji={openKanji}
-        />
-      )}
-      {learner && screen.name === 'drills' && <DrillScreen />}
-      {learner && screen.name === 'writing' && <WritingScreen key={screen.chars ?? ''} initial={screen.chars} />}
-      {learner && screen.name === 'reader' && (
-        <ReaderScreen
-          textId={screen.textId}
-          onOpenText={(textId) => setScreen({ name: 'reader', textId })}
-          onOpenEntry={openEntry}
-        />
-      )}
-      {learner && screen.name === 'entry' && (
-        <EntryScreen
-          key={screen.entryId}
-          entryId={screen.entryId}
-          onBack={goBack}
-          onSaved={refreshDueCount}
-          onOpenKanji={openKanji}
-        />
-      )}
-      {learner && screen.name === 'kanji' && (
-        <KanjiScreen
-          key={screen.char}
-          char={screen.char}
-          onBack={goBack}
-          onOpenEntry={openEntry}
-          onWrite={(chars) => openDetail({ name: 'writing', chars })}
-        />
-      )}
-      {learner && screen.name === 'study' && (
-        <StudyScreen onReviewAll={() => openDetail({ name: 'review' })} onOpenDeck={openDeck} />
-      )}
-      {learner && screen.name === 'deck' && (
-        <DeckScreen
-          key={screen.deckId}
-          deckId={screen.deckId}
-          onBack={goBack}
-          onStudy={(deck) => openDetail({ name: 'review', deck })}
-          onOpenEntry={openEntry}
-          onChanged={refreshDueCount}
-        />
-      )}
-      {learner && screen.name === 'review' && (
-        <ReviewScreen deck={screen.deck} onReviewed={refreshDueCount} onBack={goBack} />
-      )}
-      {learner && screen.name === 'settings' && (
-        <SettingsScreen
-          learner={learner}
-          onDisplayChange={(change) => void changeDisplay(change)}
-          onImported={async () => {
-            // A restored backup brings its own profile and maybe another scheduler.
-            const restored = await appDb.learners.get(localLearnerId)
-            if (restored) {
-              applyDisplay(restored.display)
-              await activateScheduler(restored.scheduling, restored.id)
-              setLearner(restored)
+      {/* Keyed by screen so each one fades in when opened (motion setting permitting). */}
+      <div className="screen" key={screenKey(screen)}>
+        {learner && screen.name === 'home' && (
+          <HomeScreen
+            onReview={() => openDetail({ name: 'review' })}
+            onOpenDeck={openDeck}
+            onOpen={(target) =>
+              setScreen(
+                target === 'kanaChart'
+                  ? { name: 'kana', mode: 'chart' }
+                  : target === 'kanaQuiz'
+                    ? { name: 'kana', mode: 'quiz' }
+                    : target === 'dictionary'
+                      ? { name: 'search' }
+                      : target === 'reader'
+                        ? { name: 'reader' }
+                        : target === 'writing'
+                          ? { name: 'writing' }
+                          : target === 'drills'
+                            ? { name: 'drills' }
+                            : { name: 'study' },
+              )
             }
-            await refreshDueCount()
-          }}
-          onSchedulingChange={async (choice) => {
-            if (!learner) return 0
-            const changed = await activateScheduler(choice, learner.id)
-            const updated = { ...learner, scheduling: choice }
-            await appDb.learners.put(updated)
-            setLearner(updated)
-            await refreshDueCount()
-            return changed
-          }}
-        />
-      )}
+          />
+        )}
+        {learner && screen.name === 'kana' && <KanaScreen key={screen.mode ?? 'chart'} initialMode={screen.mode} />}
+        {learner && screen.name === 'search' && (
+          <SearchScreen
+            query={query}
+            onQueryChange={setQuery}
+            onOpen={openEntry}
+            onOpenKanji={openKanji}
+          />
+        )}
+        {learner && screen.name === 'drills' && <DrillScreen />}
+        {learner && screen.name === 'writing' && <WritingScreen key={screen.chars ?? ''} initial={screen.chars} />}
+        {learner && screen.name === 'reader' && (
+          <ReaderScreen
+            textId={screen.textId}
+            onOpenText={(textId) => setScreen({ name: 'reader', textId })}
+            onOpenEntry={openEntry}
+          />
+        )}
+        {learner && screen.name === 'entry' && (
+          <EntryScreen
+            key={screen.entryId}
+            entryId={screen.entryId}
+            onBack={goBack}
+            onSaved={refreshDueCount}
+            onOpenKanji={openKanji}
+          />
+        )}
+        {learner && screen.name === 'kanji' && (
+          <KanjiScreen
+            key={screen.char}
+            char={screen.char}
+            onBack={goBack}
+            onOpenEntry={openEntry}
+            onWrite={(chars) => openDetail({ name: 'writing', chars })}
+          />
+        )}
+        {learner && screen.name === 'study' && (
+          <StudyScreen onReviewAll={() => openDetail({ name: 'review' })} onOpenDeck={openDeck} />
+        )}
+        {learner && screen.name === 'deck' && (
+          <DeckScreen
+            key={screen.deckId}
+            deckId={screen.deckId}
+            onBack={goBack}
+            onStudy={(deck) => openDetail({ name: 'review', deck })}
+            onOpenEntry={openEntry}
+            onChanged={refreshDueCount}
+          />
+        )}
+        {learner && screen.name === 'review' && (
+          <ReviewScreen deck={screen.deck} onReviewed={refreshDueCount} onBack={goBack} />
+        )}
+        {learner && screen.name === 'settings' && (
+          <SettingsScreen
+            learner={learner}
+            onDisplayChange={(change) => void changeDisplay(change)}
+            onImported={async () => {
+              // A restored backup brings its own profile and maybe another scheduler.
+              const restored = await appDb.learners.get(localLearnerId)
+              if (restored) {
+                applyDisplay(restored.display)
+                await activateScheduler(restored.scheduling, restored.id)
+                setLearner(restored)
+              }
+              await refreshDueCount()
+            }}
+            onSchedulingChange={async (choice) => {
+              if (!learner) return 0
+              const changed = await activateScheduler(choice, learner.id)
+              const updated = { ...learner, scheduling: choice }
+              await appDb.learners.put(updated)
+              setLearner(updated)
+              await refreshDueCount()
+              return changed
+            }}
+          />
+        )}
+      </div>
 
       <nav className="tabs" aria-label="Main">
         {tabs.map((t) => (

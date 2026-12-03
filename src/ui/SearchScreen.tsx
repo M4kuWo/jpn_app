@@ -10,6 +10,7 @@ import {
   useDictionaryState,
 } from './dictionary'
 import { DictionaryCredit } from './DictionaryCredit'
+import { EmptyState } from './EmptyState'
 
 type Props = {
   query: string
@@ -119,7 +120,11 @@ export const SearchScreen = ({ query, onQueryChange, onOpen, onOpenKanji }: Prop
       </label>
       <StatusLine state={state} />
 
-      {query.trim() && searchedFor === query && results.length === 0 && <p className="muted">No matches.</p>}
+      {query.trim() && searchedFor === query && results.length === 0 && kanji.length === 0 && (
+        <EmptyState glyph="辞" title="No matches">
+          <p>Try another spelling: kanji, kana, romaji, or a single English word.</p>
+        </EmptyState>
+      )}
 
       {kanji.length > 0 && (
         <div className="kanji-tiles">
@@ -149,7 +154,9 @@ export const SearchScreen = ({ query, onQueryChange, onOpen, onOpenKanji }: Prop
       </ul>
 
       {!query.trim() && (
-        <p className="muted">Search by Japanese spelling, kana, romaji or English.</p>
+        <EmptyState glyph="辞" title="Look something up">
+          <p>Search by Japanese spelling, kana, romaji or English. Save a word and it joins your reviews.</p>
+        </EmptyState>
       )}
       <DictionaryCredit state={state} kanji={kanji.length > 0} />
     </section>

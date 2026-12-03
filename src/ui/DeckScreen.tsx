@@ -9,6 +9,7 @@ import { downloadText } from './download'
 import { computeStats, type Stats } from '../domain/stats'
 import { StatsPanel } from './StatsPanel'
 import { loadStudyItems } from './studyItems'
+import { EmptyState } from './EmptyState'
 
 const skillInfo: { skill: Skill; label: string; detail: string }[] = [
   { skill: 'meaning', label: 'Meaning', detail: 'see the Japanese, recall the meaning' },
@@ -325,7 +326,9 @@ export const DeckScreen = ({
       <section>
         <h3>In this deck ({deck.itemIds.length})</h3>
         {deck.itemIds.length === 0 && (
-          <p className="muted">Empty. Add cards below, or use “Add to deck” on any dictionary word.</p>
+          <EmptyState glyph="学" title="This deck is empty">
+            <p>Add cards below, or use “Add to deck” on any dictionary word.</p>
+          </EmptyState>
         )}
         <ul className="deck-items">
           {deck.itemIds.map((id) => {

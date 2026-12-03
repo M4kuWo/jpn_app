@@ -33,8 +33,9 @@ routine), P3 (blocked or parked; check the blocker first).
 
 Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
 
-- [ ] **Design system, continued.** Tokens, light/dark and fonts are in
-  (T1a); home screen done (T3e). Still to do: motion, empty states.
+- [x] **Design system, continued.** Done 2026-11-28; see
+  `docs/TODO-completed.md`. Follow-up: search during dictionary import
+  (in "Dictionary follow-ups", P2).
 - [x] **T2: Real dictionary data.** Done 2026-11-21; see
   `docs/TODO-completed.md`. Deferred parts: "Radical search" and "Vocab JLPT
   levels" (P2).
@@ -50,13 +51,8 @@ Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
 
 ## P2
 
-- [ ] **Re-evaluate the methodology parts left out on 2026-10-13.** After
-  ~5-10 working sessions (or the first sub-agent-heavy task), run
-  `python3 ~/.claude/skills/lean-context-methodology/scripts/check_assumptions.py`
-  from the repo root and decide whether to add: the sub-agent "re-read
-  CLAUDE.md from disk" rule (A2), mandatory `read_full.py` receipts (A3),
-  the instruction-file edit scripts (A6), and the measurement kit (A4).
-  Background: project-log entry 2026-10-13.
+- [x] **Re-evaluate the methodology parts left out on 2026-10-13.** Done
+  2026-12-02, nothing added; see `docs/TODO-completed.md`.
 - [ ] **Update dictionary data monthly once the app is deployed.** EDRDG
   licence condition (section 4): rerun `npm run dict:build` and redeploy.
   Not needed while the app runs only locally. Background: project log
@@ -78,7 +74,9 @@ Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
 - [ ] **Dictionary follow-ups (from T2b).** Show JMdict tags (e.g. vulgar,
   gender) on review cards too; loanword source language (`lsource`) not
   shown yet; names (e.g. Pokémon) are in JMnedict, not JMdict (separate
-  licence check).
+  licence check); while the dictionary imports, search restarts on every progress
+  update, so results only appear when the import ends (project log
+  2026-11-28).
 - [ ] **Reading helper follow-ups (from T4).** IPADIC readings can be wrong
   (一人 → いちにん); consider UniDic (46 MB) as an option or override readings
   from the chosen entry; ん/んだ lookups; run analysis in a Web Worker if long

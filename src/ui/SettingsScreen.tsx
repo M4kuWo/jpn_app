@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Learner, LearnFont, SchedulingChoice, ThemeSetting } from '../domain/types'
+import type { Learner, LearnFont, MotionSetting, SchedulingChoice, ThemeSetting } from '../domain/types'
 import { BackupScreen } from './BackupScreen'
 import { defaultLearnFont, learnFonts, loadAllLearnFonts } from './fonts'
 import { SourcesPanel } from './SourcesPanel'
@@ -31,8 +31,14 @@ const themes: { id: ThemeSetting; label: string }[] = [
   { id: 'dark', label: 'Dark' },
 ]
 
+const motions: { id: MotionSetting; label: string }[] = [
+  { id: 'system', label: 'Follow device' },
+  { id: 'reduced', label: 'Reduced' },
+]
+
 export const SettingsScreen = ({ learner, onDisplayChange, onImported, onSchedulingChange }: Props) => {
   const theme = learner.display.theme ?? 'system'
+  const motion = learner.display.motion ?? 'system'
   const scheduling = learner.scheduling ?? 'ladder'
   const [schedulingMessage, setSchedulingMessage] = useState<string | null>(null)
   const [switching, setSwitching] = useState(false)
@@ -54,6 +60,21 @@ export const SettingsScreen = ({ learner, onDisplayChange, onImported, onSchedul
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="panel">
+        <h3>Motion</h3>
+        <div className="segmented" role="group" aria-label="Motion">
+          {motions.map((m) => (
+            <button key={m.id} aria-pressed={motion === m.id} onClick={() => onDisplayChange({ motion: m.id })}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <p className="muted small-print">
+          Screens fade in and answers give a small nudge. “Reduced” turns this off, as does your device’s reduce-motion
+          setting. Stroke order can still be stepped through by hand.
+        </p>
       </div>
 
       <div className="panel">

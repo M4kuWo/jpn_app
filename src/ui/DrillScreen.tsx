@@ -5,6 +5,7 @@ import { counterPrompt, counters, normalizeReading, numberReadings, type Counter
 import { appDb, localLearnerId } from './appDb'
 import { findEntries, hasRealDictionary, lookupSpellings, useDictionaryState } from './dictionary'
 import { DictionaryCredit } from './DictionaryCredit'
+import { EmptyState } from './EmptyState'
 
 // Drills (T5): conjugation, numbers and counters. Answers are typed (romaji
 // turns into kana); every form the cited reference lists is accepted. These
@@ -34,7 +35,13 @@ const DrillCard = ({ next, source }: { next: () => Question | null; source: Reac
     inputRef.current?.focus()
   }, [question])
 
-  if (!question) return <p className="muted">Nothing to ask with these settings.</p>
+  if (!question) {
+    return (
+      <EmptyState glyph="練" title="Nothing to ask">
+        <p>Tick at least one option above.</p>
+      </EmptyState>
+    )
+  }
 
   const check = () => {
     const typed = normalizeReading(value)
