@@ -176,6 +176,18 @@ export const slowAfterMs = { choice: 8_000, typed: 15_000 } as const
 export const autoGrade = (correct: boolean, ms: number, mode: 'choice' | 'typed'): Grade =>
   !correct ? 'again' : ms > slowAfterMs[mode] ? 'hard' : 'good'
 
+// Written answers are graded by strokes, not time (writing a word is slow):
+// every stroke right first time = Good; finished with misses but no stroke
+// shown as a hint = Hard; needed a hint = Again.
+export const writtenGrade = (result: { mistakes: number; hinted: number }): Grade =>
+  result.hinted > 0 ? 'again' : result.mistakes > 0 ? 'hard' : 'good'
+
+// The characters of a word that can be written stroke by stroke (kana and
+// kanji, in order, repeats kept); ー, punctuation and Latin letters are
+// shown as they are.
+export const isWritable = (ch: string) => /^[\p{Script=Han}ぁ-ゖァ-ヺ々]$/u.test(ch)
+export const writableChars = (text: string) => [...text].filter(isWritable)
+
 // "auto" mode: multiple choice while an item is new or just failed, typing
 // once it has been remembered. Ladder data: step ≥ 0. FSRS data: state 2
 // ("review"; 0 new, 1 learning, 3 relearning after a lapse).

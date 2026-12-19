@@ -23,6 +23,8 @@ const answerModes: { mode: AnswerMode; label: string; detail: string }[] = [
   { mode: 'choice', label: 'Multiple choice', detail: 'pick from 4; options look, sound or mean something similar' },
   { mode: 'typed', label: 'Type it', detail: 'romaji turns into kana for Japanese answers' },
   { mode: 'auto', label: 'Automatic', detail: 'multiple choice while new, typing once you know it' },
+  { mode: 'write', label: 'Write it', detail: '“say it in Japanese” cards: write the word with pen or finger; others are typed' },
+  { mode: 'mixed', label: 'Mixed', detail: 'each card gets multiple choice, typing or (for “say it in Japanese”) writing' },
 ]
 
 const roleLabels: Record<FieldRole, string> = { japanese: 'Japanese', reading: 'Reading', meaning: 'Meaning' }

@@ -5,6 +5,7 @@ import type { Kanji } from '../domain/types'
 import { appDb, localLearnerId } from './appDb'
 import { findEntries, findKanji } from './dictionary'
 import { KanjivgCredit, StrokeOrder, useStrokes } from './StrokeOrder'
+import { playCue } from './sounds'
 import { type WritingMode, WritingPad, type WritingResult } from './WritingPad'
 
 // Writing practice (T5): trace, write with hints, or write from memory,
@@ -112,7 +113,10 @@ const Practice = ({
           char={char}
           paths={paths}
           mode={mode}
-          onDone={(r) => setResults((m) => new Map(m).set(`${position}:${attempt}`, r))}
+          onDone={(r) => {
+            playCue(r.mistakes === 0 ? 'complete' : 'correct')
+            setResults((m) => new Map(m).set(`${position}:${attempt}`, r))
+          }}
         />
       )}
       {result && (

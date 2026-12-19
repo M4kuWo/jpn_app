@@ -5,6 +5,7 @@ import { listDecks } from '../storage/deckStore'
 import { loadDueReviews, saveDeck } from '../storage/learnerStore'
 import { appDb, localLearnerId, newId, scheduler } from './appDb'
 import { ImportDeckPanel } from './ImportDeckPanel'
+import { ReadyDecksPanel } from './ReadyDecksPanel'
 import { EmptyState } from './EmptyState'
 
 type DeckRow = { deck: Deck; due: number }
@@ -104,6 +105,8 @@ export const StudyScreen = ({
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New deck name, e.g. Pokémon" />
         <button type="submit" disabled={!name.trim()}>Create deck</button>
       </form>
+
+      <ReadyDecksPanel decks={rows?.map((r) => r.deck) ?? []} onOpenDeck={onOpenDeck} />
 
       <ImportDeckPanel onImported={onOpenDeck} />
     </section>

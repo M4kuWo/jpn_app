@@ -12,7 +12,9 @@
     "dev:phone": "vite --host",
     "dict:build": "tsx scripts/build-dictionary.ts",
     "tokenizer:build": "tsx scripts/build-tokenizer.ts",
-    "data:build": "npm run dict:build && npm run tokenizer:build && npm run strokes:build",
+    "data:build": "npm run dict:build && npm run decks:build && npm run tokenizer:build && npm run strokes:build",
+    "decks:build": "tsx scripts/build-starter-decks.ts",
+    "my-decks:build": "tsx scripts/build-my-decks.ts",
     "strokes:build": "tsx scripts/build-strokes.ts"
   },
   "dependencies": {

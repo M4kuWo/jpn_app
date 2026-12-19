@@ -22,14 +22,20 @@ routine), P3 (blocked or parked; check the blocker first).
 - [x] **T1a: design system, settings, kana data and chart.** Done 2026-11-06;
   see `docs/TODO-completed.md`.
 - [x] **T1b: Kana quizzes.** Done 2026-11-20; see `docs/TODO-completed.md`.
-- [ ] **Try the app on the Android phone (user, at a later step).**
-  `npm run data:build` once (dictionary, reading helper's tokenizer and
-  stroke data;
-  without them a placeholder set is used), then `npm run dev:phone` and open
-  the Network URL in Chrome on the same Wi-Fi. Never tested on a phone yet;
-  first dictionary setup downloads ~47 MB, the reading helper ~10 MB.
+- [ ] **Try the app on the Android phone (user).** First tried 2026-12-03;
+  fixes from that test are in (project log 2026-12-06): recheck "Slower",
+  sounds, writing pad, staying on the same screen. `npm run data:build`
+  (now with ready-made decks) and `npm run my-decks:build` (your own decks)
+  once, then `npm run dev:phone`.
 
 ## P1
+
+- [ ] **Daily limit for new cards.** Adding a deck makes every card due at
+  once (Pokémon names alone: 302). Introduce at most N new cards per day
+  (setting), counted the same in the due counts, Home and deck stats.
+  Background: project log 2026-12-06.
+- [ ] **Check the Pokémon names and moves decks (user).** Written by Claude
+  from memory, labelled AI-written; compare with a reliable list.
 
 Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
 
@@ -69,7 +75,9 @@ Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
   sessions ("review everything" is flip); importing a CSV into an existing
   deck with column mapping; turning a skill off in a deck leaves its
   review cards in the queue; Anki media and review history not imported;
-  CSV export not clicked in a browser (would download a file). Background:
+  CSV export not clicked in a browser (would download a file). In "Mixed" mode own cards were
+  almost always typed, rarely multiple choice (seen 2026-12-06; not
+  investigated). Background:
   project log 2026-11-21 (T3a-T3e).
 - [ ] **Dictionary follow-ups (from T2b).** Show JMdict tags (e.g. vulgar,
   gender) on review cards too; loanword source language (`lsource`) not
@@ -85,7 +93,7 @@ Tools track (`docs/tools-track.md`; any finished tool can be used in any order):
 - [ ] **Writing and drill follow-ups (from T5).** Needs a fluent reviewer or
   a fuller cited source: ある's negative, な-adjective forms, 7人 (ななにん?),
   分 for 7/9, counters 本 匹 杯 個 枚 冊 回. Not built yet: handwriting as an
-  answer mode in reviews (kanji `production` skill), writing/drill history
+  answer mode in reviews: done 2026-12-06 ("Write it" / "Mixed"); writing/drill history
   and stats, open "draw to search" (needs a recognizer library, licence
   check). Try with a real pen (Apple Pencil, Android stylus). Background:
   project log 2026-11-21 (T5).

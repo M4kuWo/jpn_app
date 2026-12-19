@@ -16,6 +16,11 @@ export const hasJapaneseVoice = () => canSpeak() && pickJapaneseVoice(speechSynt
 
 // We speak the kana reading, not the kanji spelling: TTS sometimes picks the
 // wrong reading for kanji, and the reading is what we've (eventually) reviewed.
+// "Slower" speed. 0.6 sounded the same as normal on an Android phone
+// (2026-12-06), mostly because a single kana is one short syllable; 0.5 is
+// the slowest that still sounds natural on most engines.
+export const slowRate = 0.5
+
 export const speakJapanese = (kana: string, rate = 1) => {
   if (!canSpeak()) return false
   speechSynthesis.cancel()

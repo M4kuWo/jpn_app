@@ -14,16 +14,17 @@ import { clearKanaAttempts, loadKanaAttempts } from '../storage/kanaQuizStore'
 import { appDb, localLearnerId } from './appDb'
 import { loadSetup } from './kanaQuizSetup'
 
-// Level shown on each tile, always as text as well as colour.
+// Colour and label of each tile come from the share right in the last
+// answers (up to 10), shown as a percentage too, so colour is never alone:
+// 80% or more green, 50-79% yellow, under 50% red. A kana answered only once
+// or twice is coloured as well; its label says it's early days.
 const levelOf = (s: KanaStats | undefined) => {
-  if (!s) return { name: 'unseen', label: 'Not practised' }
-  const strength = strengthOf(s)
-  if (s.recent.length < 3) return { name: 'new', label: 'Just started' }
-  return [
-    { name: 'weak', label: 'Weak' },
-    { name: 'learning', label: 'Learning' },
-    { name: 'strong', label: 'Strong' },
-  ][strength]!
+  if (!s || s.recent.length === 0) return { name: 'unseen', label: 'Not practised' }
+  const share = s.recent.filter(Boolean).length / s.recent.length
+  const early = s.recent.length < 3 ? ' (few answers yet)' : ''
+  if (share >= 0.8) return { name: 'strong', label: `Strong${early}` }
+  if (share >= 0.5) return { name: 'learning', label: `Learning${early}` }
+  return { name: 'weak', label: `Weak${early}` }
 }
 
 const percent = (s: KanaStats) =>
@@ -177,9 +178,9 @@ export const KanaStatsScreen = ({
         Percentages are from each kana's last 10 answers. Tap a kana for details.
       </p>
       <div className="legend" aria-hidden="true">
-        <span className="kana-cell stat strong">Strong</span>
-        <span className="kana-cell stat learning">Learning</span>
-        <span className="kana-cell stat weak">Weak</span>
+        <span className="kana-cell stat strong">Strong 80%+</span>
+        <span className="kana-cell stat learning">Learning 50–79%</span>
+        <span className="kana-cell stat weak">Weak under 50%</span>
       </div>
 
       {selected && <Detail kana={getKana(selected)} script={script} stats={stats.get(itemKey({ kanaId: selected, script }))} />}

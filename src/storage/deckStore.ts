@@ -1,5 +1,7 @@
 import { missingReviewStates } from '../domain/reviewQueue'
 import type { Scheduler } from '../domain/scheduler'
+import type { DeckPack } from '../domain/deckPack'
+import { defaultLayout } from '../domain/decks'
 import type { Deck, FieldSource, LearnerCard } from '../domain/types'
 import type { AppDb } from './db'
 
@@ -175,4 +177,50 @@ export const importCards = (
     await db.decks.put({ ...deck, itemIds })
     await ensureReviewStates(db, deck.learnerId, itemIds, deck.skills, scheduler, now)
     return { added: cards.length, linked: newLinks.length, skipped }
+  })
+
+// Adds a deck pack as a new deck of the learner's: dictionary words by
+// reference, the pack's own cards as learner cards with their recorded
+// sources. Returns the existing deck instead if this pack was added before.
+export const addDeckPack = (
+  db: AppDb,
+  learnerId: string,
+  pack: DeckPack,
+  newId: () => string,
+  scheduler: Scheduler,
+  now: Date,
+): Promise<{ deckId: string; added: boolean }> =>
+  db.transaction('rw', db.decks, db.learnerCards, db.reviewStates, async () => {
+    const decks = await db.decks.where('learnerId').equals(learnerId).toArray()
+    const existing = decks.find((d) => d.fromPack?.id === pack.id)
+    if (existing) return { deckId: existing.id, added: false }
+    const deckId = `deck-${newId()}`
+    const cards: LearnerCard[] = (pack.cards ?? []).map((c) => ({
+      id: `card-${newId()}`,
+      kind: 'learnerCard',
+      origin: 'learner',
+      learnerId,
+      homeDeckId: deckId,
+      fields: c.fields,
+      sources: c.sources,
+      tags: [],
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString(),
+    }))
+    const deck: Deck = {
+      id: deckId,
+      learnerId,
+      name: pack.name,
+      ...(pack.goal && { goal: pack.goal }),
+      itemIds: [...new Set(pack.words), ...cards.map((c) => c.id)],
+      skills: pack.skills,
+      layout: pack.layout ?? defaultLayout,
+      ...(pack.answerMode && { answerMode: pack.answerMode }),
+      ...(pack.madeOnRequest && { madeOnRequest: pack.madeOnRequest }),
+      fromPack: { id: pack.id, ...(pack.rule && { rule: pack.rule }) },
+    }
+    await db.learnerCards.bulkAdd(cards)
+    await db.decks.put(deck)
+    await ensureReviewStates(db, learnerId, deck.itemIds, deck.skills, scheduler, now)
+    return { deckId, added: true }
   })

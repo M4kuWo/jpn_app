@@ -9,6 +9,9 @@ import {
   type Candidate,
   checkTyped,
   conflicts,
+  isWritable,
+  writableChars,
+  writtenGrade,
   normalizeEnglish,
   pickedFacts,
 } from './answers'
@@ -179,5 +182,19 @@ describe('grading and modes', () => {
 
   it('explains a wrong pick with the picked item\'s own data', () => {
     expect(pickedFacts(nomu)).toBe('飲む · のむ · to drink')
+  })
+})
+
+describe('written answers', () => {
+  it('writes kana and kanji, shows long-vowel marks and Latin as they are', () => {
+    expect(writableChars('コーヒー')).toEqual(['コ', 'ヒ'])
+    expect(writableChars('食べる')).toEqual(['食', 'べ', 'る'])
+    expect(writableChars('人々')).toEqual(['人', '々'])
+    expect(isWritable('A')).toBe(false)
+  })
+  it('grades by strokes: clean = good, misses = hard, hints = again', () => {
+    expect(writtenGrade({ mistakes: 0, hinted: 0 })).toBe('good')
+    expect(writtenGrade({ mistakes: 2, hinted: 0 })).toBe('hard')
+    expect(writtenGrade({ mistakes: 3, hinted: 1 })).toBe('again')
   })
 })

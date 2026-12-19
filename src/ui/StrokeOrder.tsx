@@ -10,10 +10,19 @@ export const useStrokes = (char: string) => {
   const [paths, setPaths] = useState<string[] | null | undefined>(undefined) // undefined = loading
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
+    setError(null)
+    if (!char) {
+      setPaths(null) // nothing to load
+      return
+    }
     setPaths(undefined)
+    let current = true // ignore an answer for a character no longer shown
     loadStrokes(char)
-      .then(setPaths)
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+      .then((p) => current && setPaths(p))
+      .catch((e: unknown) => current && setError(e instanceof Error ? e.message : String(e)))
+    return () => {
+      current = false
+    }
   }, [char])
   return { paths, error }
 }

@@ -1,3 +1,4 @@
+import { usualSpelling } from '../domain/jmdict'
 import { useEffect, useState } from 'react'
 import { kanjiIn } from '../domain/kanjidic'
 import type { Kanji, VocabEntry } from '../domain/types'
@@ -21,7 +22,7 @@ type Props = {
 
 const searchDelayMs = 150
 
-const headword = (entry: VocabEntry) => entry.writings[0]?.text ?? entry.readings[0]?.kana ?? ''
+const headword = (entry: VocabEntry) => usualSpelling(entry)
 
 // Up to three readings other than the headword itself: 新 → さら・あら・しん.
 const readingsLine = (entry: VocabEntry) => {

@@ -3,6 +3,7 @@
 
 import { contentLabel, type ContentLabel } from './contentLabel'
 import type { CardLayout, Deck, FieldRole, FieldSource, LearnerCard, Skill, VocabEntry } from './types'
+import { usualSpelling } from './jmdict'
 
 export const defaultLayout: CardLayout = {
   fields: [
@@ -61,7 +62,11 @@ export const fieldSourceText = (source: FieldSource | undefined): string | null 
 }
 
 export const deckLabel = (deck: Deck): string | null =>
-  deck.madeOnRequest ? `Made by ${deck.madeOnRequest.by} on request; check against the source` : null
+  deck.madeOnRequest
+    ? `Made by ${deck.madeOnRequest.by} on request; check against the source`
+    : deck.fromPack?.rule
+      ? `Ready-made deck: ${deck.fromPack.rule}`
+      : null
 
 // ---- One view for the review screen ----
 
@@ -83,7 +88,7 @@ export type StudyItem = {
 const isJapaneseText = (text: string) => /[぀-ヿ㐀-鿿]/.test(text)
 
 export const vocabStudyItem = (entry: VocabEntry): StudyItem => {
-  const japanese = entry.writings[0]?.text ?? entry.readings[0]?.kana
+  const japanese = usualSpelling(entry) || undefined
   const reading = entry.readings[0]?.kana
   // Prompts use the main meaning; the answer shows all of them.
   const mainMeaning = entry.senses[0]?.glosses.join(', ')

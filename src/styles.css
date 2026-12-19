@@ -275,6 +275,8 @@ details summary { cursor: pointer; font-weight: 700; margin-top: 12px; }
 .notes .chip { margin-left: 0; }
 .confirm { margin-top: 12px; }
 .panel > button + .muted, .panel input[type='file'] { margin-top: 8px; display: block; }
+/* The file picker's native box ignored the panel width on Android Chrome. */
+input[type='file'] { width: 100%; max-width: 100%; box-sizing: border-box; min-width: 0; }
 
 /* Review */
 .review-card { text-align: center; min-height: 220px; }
@@ -363,7 +365,7 @@ button.danger { background: var(--wrong); color: var(--surface); box-shadow: 0 4
 .kana-cell.stat.learning { background: var(--warning-bg); }
 .kana-cell.stat.weak { background: var(--wrong-bg); border-color: var(--wrong); }
 .kana-cell.stat .roma { color: inherit; }
-.legend { display: flex; gap: 8px; margin: 0 0 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 .legend .kana-cell { aspect-ratio: auto; padding: 2px 10px; font-size: 0.8rem; font-weight: 700; box-shadow: none; }
 .facts { padding-left: 20px; margin: 0; }
 .facts li { margin: 4px 0; }
@@ -522,7 +524,8 @@ button.rw.selected { background: var(--chip); outline: 2px solid var(--accent); 
 @keyframes show-number { to { opacity: 1; } }
 .writing { display: grid; justify-items: center; gap: 8px; }
 .writing-pad { touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
-.stroke.written { stroke: var(--text); }
+.stroke.written { stroke: var(--text); stroke-width: 3.5; }
+.stroke.model { stroke: var(--accent); stroke-width: 1.5; opacity: 0.8; }
 .stroke.live { stroke: var(--accent); stroke-width: 3.5; }
 .stroke.hint { stroke: var(--accent); stroke-width: 3; opacity: 0.55; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw-stroke 0.8s ease-out forwards; }
 .writing-feedback { min-height: 1.5em; text-align: center; margin: 0; font-weight: 700; }
@@ -594,3 +597,16 @@ button.tab.active .tab-glyph { transform: translateY(-2px) scale(1.08); }
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+
+/* Writing a word as a review answer */
+.written-so-far { display: flex; justify-content: center; gap: 6px; font-size: 2rem; margin: 8px 0; }
+.written-so-far .slot { min-width: 1.2em; border-bottom: 3px solid var(--border); text-align: center; }
+.written-so-far .slot.current { border-color: var(--accent); }
+
+/* Ready-made decks */
+.ready-decks { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 10px; }
+.ready-deck { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.ready-deck > div { min-width: 0; }
+.ready-deck .small-print { margin: 2px 0 0; }
+.ready-deck button { flex: none; }
+h4 { margin: 12px 0 8px; font-size: 0.95rem; }

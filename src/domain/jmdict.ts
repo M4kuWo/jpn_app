@@ -108,3 +108,11 @@ export const toVocabEntry = (c: CompactEntry, meta: DictionaryMeta): VocabEntry 
     meta: jmdictMeta(meta),
   }
 }
+
+// The spelling to show for a word: its first writing, unless JMdict tags the
+// main sense "usually written using kana alone" (uk), as for コーヒー (珈琲)
+// or りんご (林檎); then its first reading. Applies the source's own tag.
+export const usualSpelling = (entry: VocabEntry): string => {
+  const kanaUsually = entry.senses[0]?.sourceTags?.some((t) => t.kind === 'misc' && t.code === 'uk')
+  return (kanaUsually ? entry.readings[0]?.kana : entry.writings[0]?.text) ?? entry.readings[0]?.kana ?? ''
+}

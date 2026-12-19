@@ -48,6 +48,7 @@ const conflicts = (type: KanaQuestionType, answer: Kana, option: Kana): boolean 
       // Options show display romaji: no option may spell a right answer.
       return answer.accepted.includes(option.romaji) || option.romaji === answer.romaji
     case 'romajiToKana':
+    case 'writeKana':
       // The prompt is the answer's display romaji.
       return option.accepted.includes(answer.romaji)
     case 'listening':
@@ -62,6 +63,8 @@ const conflicts = (type: KanaQuestionType, answer: Kana, option: Kana): boolean 
 // first in chart order (so "ji" means じ, and the "o" sound means お).
 export const isAskable = (type: KanaQuestionType, kana: Kana): boolean => {
   if (type === 'kanaToRomaji' || type === 'typeRomaji') return true
+  // Writing practises one character at a time: combinations (きゃ) are left out.
+  if (type === 'writeKana' && [...kana.hiragana].length !== 1) return false
   const order = chartOrder.get(kana.id)!
   return !allKana.some((other) => conflicts(type, kana, other) && chartOrder.get(other.id)! < order)
 }

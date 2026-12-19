@@ -5,7 +5,7 @@ import { deckFilter, defaultLayout } from '../domain/decks'
 import { ladderScheduler } from '../domain/scheduler'
 import type { Deck, LearnerCard } from '../domain/types'
 import type { AppDb } from './db'
-import { addToDeck, deleteCard, deleteDeck, getCards, importCards, listDecks, removeFromDeck, saveCard } from './deckStore'
+import { addDeckPack, addToDeck, deleteCard, deleteDeck, getCards, importCards, listDecks, removeFromDeck, saveCard } from './deckStore'
 import { loadDueReviews, putNote, recordReview, saveDeck, saveItem } from './learnerStore'
 import { exportLearnerData, importLearnerData } from './backup'
 
@@ -171,5 +171,31 @@ describe('backup of cards', () => {
     const other = freshDb()
     await importLearnerData(other, JSON.parse(JSON.stringify(backup)))
     expect(await exportLearnerData(other, learner.id, now)).toEqual(backup)
+  })
+})
+
+describe('deck packs', () => {
+  it('adds a pack once: words by reference, cards with their sources, review cards for each skill', async () => {
+    const db = await freshDb()
+    let n = 0
+    const id = () => String(n++)
+    const pack = {
+      format: 'jpn-app-deck-pack' as const, version: 1 as const, id: 'pokemon-gen1', name: 'Pokémon', skills: ['meaning' as const, 'reading' as const],
+      origin: 'madeOnRequest' as const, madeOnRequest: { by: 'Claude', date: '2026-12-06' },
+      words: ['jmdict-1'],
+      layout: { fields: [{ name: 'Japanese' }, { name: 'English' }], front: ['Japanese'], back: ['English'] },
+      cards: [{ fields: { Japanese: 'ピカチュウ', English: 'Pikachu' }, sources: { Japanese: { kind: 'aiWritten' as const, generatedBy: { tool: 'Claude', date: '2026-12-06' } }, English: { kind: 'aiWritten' as const, generatedBy: { tool: 'Claude', date: '2026-12-06' } } } }],
+    }
+    const first = await addDeckPack(db, learner.id, pack, id, ladderScheduler, now)
+    expect(first.added).toBe(true)
+    const deck = (await listDecks(db, learner.id))[0]!
+    expect(deck.itemIds).toHaveLength(2)
+    expect(deck.madeOnRequest?.by).toBe('Claude')
+    const cards = await getCards(db, deck.itemIds)
+    expect([...cards.values()][0]!.sources?.Japanese?.kind).toBe('aiWritten')
+    expect(await db.reviewStates.count()).toBe(4) // 2 items × 2 skills
+    const again = await addDeckPack(db, learner.id, pack, id, ladderScheduler, now)
+    expect(again).toEqual({ deckId: first.deckId, added: false })
+    expect(await listDecks(db, learner.id)).toHaveLength(1)
   })
 })

@@ -4,7 +4,13 @@ import { answerKindFor, answerValue, checkTyped, typesKana } from '../domain/ans
 import type { StudyItem } from '../domain/decks'
 import type { Skill } from '../domain/types'
 
-export type AnswerResult = { correct: boolean; ms: number; picked?: StudyItem; typed?: string }
+export type AnswerResult = {
+  correct: boolean
+  ms: number
+  picked?: StudyItem
+  typed?: string
+  wrote?: { mistakes: number; hinted: number } // written answers (WriteAnswer)
+}
 
 // ---- Multiple choice ----
 

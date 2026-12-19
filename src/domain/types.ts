@@ -177,6 +177,7 @@ export type Learner = {
     theme?: ThemeSetting
     learnFont?: LearnFont
     motion?: MotionSetting
+    sounds?: boolean // answer sounds; absent = on
   }
 }
 
@@ -228,11 +229,16 @@ export type Deck = {
   // kind 3): the deck is labelled "made by Claude on request, check against
   // the source", and each field value records its own source.
   madeOnRequest?: { by: string; date: string; request?: string }
+  // Set when the deck was added from a deck pack (src/domain/deckPack.ts),
+  // so the same pack isn't added twice.
+  fromPack?: { id: string; rule?: string }
 }
 
 // flip: reveal and grade yourself; choice: 4 options; typed: type the
-// answer; auto: choice while an item is new or weak, typing once stronger.
-export type AnswerMode = 'flip' | 'choice' | 'typed' | 'auto'
+// answer; auto: choice while an item is new or weak, typing once stronger;
+// write: "say it in Japanese" cards are answered by writing the word with
+// pen or finger; mixed: each card gets one of choice, typing or writing.
+export type AnswerMode = 'flip' | 'choice' | 'typed' | 'auto' | 'write' | 'mixed'
 
 // Anki-style note type: named fields, which side shows them, and an
 // optional role so question types know what to ask (e.g. show `japanese`,
@@ -307,7 +313,8 @@ export type KnownWord = {
 
 // ---- Kana quiz practice ----
 
-export type KanaQuestionType = 'kanaToRomaji' | 'romajiToKana' | 'typeRomaji' | 'listening'
+// writeKana (2026-12-06): see romaji, write the kana with pen or finger.
+export type KanaQuestionType = 'kanaToRomaji' | 'romajiToKana' | 'typeRomaji' | 'listening' | 'writeKana'
 
 // One answered kana quiz question (learner data, append-only). Practice
 // history only: it feeds per-kana stats and the "weak kana" focus, and does

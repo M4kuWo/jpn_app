@@ -19,13 +19,17 @@ import {
   saveSetup,
   type ScriptChoice,
 } from './kanaQuizSetup'
-import { canSpeak, hasJapaneseVoice, speakJapanese } from './speech'
+import { canSpeak, hasJapaneseVoice, slowRate, speakJapanese } from './speech'
+import { playAnswer, playCue } from './sounds'
+import { useStrokes } from './StrokeOrder'
+import { WritingPad, type WritingResult } from './WritingPad'
 
 export type AnswerRecord = {
   question: KanaQuestion
   correct: boolean
   chosen?: Kana
   typed?: string
+  wrote?: WritingResult // writing questions: misses and hints
   attemptId: number
   overridden?: boolean
 }
@@ -37,7 +41,7 @@ const rowLabel = (row: string) => basicChart.find((r) => r.row === row)?.cells.f
 const toggle = <T,>(list: T[], value: T) =>
   list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
 
-const allTypes: KanaQuestionType[] = ['kanaToRomaji', 'romajiToKana', 'typeRomaji', 'listening']
+const allTypes: KanaQuestionType[] = ['kanaToRomaji', 'romajiToKana', 'typeRomaji', 'listening', 'writeKana']
 
 const Setup = ({ onStart }: { onStart: (setup: QuizSetup) => void }) => {
   const [setup, setSetup] = useState<QuizSetup>(loadSetup)
@@ -151,6 +155,7 @@ const promptText: Record<KanaQuestionType, string> = {
   romajiToKana: 'Which kana is this?',
   typeRomaji: 'Type the romaji',
   listening: 'Which kana did you hear?',
+  writeKana: 'Write this kana',
 }
 
 const autoAdvanceMs = 700
@@ -174,6 +179,10 @@ const Run = ({
   const current = answers[index] // set once this question is answered
   const script = question.item.script
   const show = (k: Kana) => kanaChar(k, script)
+  // Writing questions need the kana's stroke data; without it they are
+  // asked as "pick the kana" instead (the question carries options too).
+  const strokes = useStrokes(question.type === 'writeKana' ? show(question.answer) : '')
+  const writing = question.type === 'writeKana' && !!strokes.paths
 
   useEffect(() => {
     shownAt.current = Date.now()
@@ -197,12 +206,16 @@ const Run = ({
     else setIndex(index + 1)
   }, [index, questions.length, answers, onFinish])
 
-  const answer = async (choice: { chosen?: Kana; typed?: string }) => {
+  const answer = async (choice: { chosen?: Kana; typed?: string; wrote?: WritingResult }) => {
     if (current || busy) return
     setBusy(true)
+    // A written kana counts as right when every stroke was right first time.
     const correct = choice.chosen
       ? choice.chosen.id === question.answer.id
-      : isAcceptedRomaji(question.answer, choice.typed ?? '')
+      : choice.wrote
+        ? choice.wrote.mistakes === 0
+        : isAcceptedRomaji(question.answer, choice.typed ?? '')
+    playAnswer(correct)
     try {
       const attemptId = await recordKanaAttempt(appDb, {
         learnerId: localLearnerId,
@@ -245,7 +258,7 @@ const Run = ({
         return
       }
       const n = Number(e.key)
-      if (!current && n >= 1 && n <= question.options.length) void answer({ chosen: question.options[n - 1] })
+      if (!current && !writing && n >= 1 && n <= question.options.length) void answer({ chosen: question.options[n - 1] })
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -284,17 +297,30 @@ const Run = ({
         {(question.type === 'kanaToRomaji' || question.type === 'typeRomaji') && (
           <p className="quiz-prompt learn" lang="ja">{show(target)}</p>
         )}
-        {question.type === 'romajiToKana' && <p className="quiz-prompt roma">{target.romaji}</p>}
+        {(question.type === 'romajiToKana' || question.type === 'writeKana') && (
+          <p className="quiz-prompt roma">{target.romaji}</p>
+        )}
+        {question.type === 'writeKana' && <p className="muted">{script === 'hiragana' ? 'Hiragana' : 'Katakana'}</p>}
         {question.type === 'listening' && (
           <div className="row center quiz-prompt-audio">
             <button onClick={() => speakJapanese(target.hiragana)}>▶ Play</button>
-            <button className="secondary" onClick={() => speakJapanese(target.hiragana, 0.6)}>▶ Slower</button>
+            <button className="secondary" onClick={() => speakJapanese(target.hiragana, slowRate)}>▶ Slower</button>
           </div>
         )}
         {question.type === 'listening' && <span className="chip">Synthetic voice</span>}
       </div>
 
-      {question.type === 'typeRomaji' ? (
+      {question.type === 'writeKana' && strokes.paths === undefined && !strokes.error ? (
+        <p className="muted">Loading…</p>
+      ) : writing ? (
+        <WritingPad
+          key={index}
+          char={show(target)}
+          paths={strokes.paths!}
+          mode="guided"
+          onDone={(r) => void answer({ wrote: r })}
+        />
+      ) : question.type === 'typeRomaji' ? (
         <form
           className="row"
           onSubmit={(e) => {
@@ -366,6 +392,12 @@ const Run = ({
                 </p>
               )}
               {current.typed !== undefined && <p>You typed “{current.typed}”.</p>}
+              {current.wrote && (
+                <p>
+                  {current.wrote.mistakes} stroke{current.wrote.mistakes === 1 ? ' was' : 's were'} missed on the way
+                  {current.wrote.hinted > 0 ? ` and ${current.wrote.hinted} shown as a hint` : ''}.
+                </p>
+              )}
             </>
           )}
           <div className="row">
@@ -478,7 +510,10 @@ export const KanaQuizScreen = ({
         <Run
           key={phase.runId}
           questions={phase.questions}
-          onFinish={(answers) => setPhase({ name: 'results', answers })}
+          onFinish={(answers) => {
+            if (answers.length > 0) playCue('complete')
+            setPhase({ name: 'results', answers })
+          }}
         />
       )
     case 'results':

@@ -6,6 +6,7 @@ import { appDb, localLearnerId } from './appDb'
 import { findEntries, hasRealDictionary, lookupSpellings, useDictionaryState } from './dictionary'
 import { DictionaryCredit } from './DictionaryCredit'
 import { EmptyState } from './EmptyState'
+import { playAnswer } from './sounds'
 
 // Drills (T5): conjugation, numbers and counters. Answers are typed (romaji
 // turns into kana); every form the cited reference lists is accepted. These
@@ -46,6 +47,7 @@ const DrillCard = ({ next, source }: { next: () => Question | null; source: Reac
   const check = () => {
     const typed = normalizeReading(value)
     const ok = question.accepted.some((a) => normalizeReading(a) === typed)
+    playAnswer(ok)
     setResult(ok)
     setScore((s) => ({ right: s.right + (ok ? 1 : 0), total: s.total + 1 }))
   }

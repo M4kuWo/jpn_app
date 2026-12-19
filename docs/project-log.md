@@ -764,3 +764,80 @@ P2 re-evaluation of the parts left out then, not a restructure.
 Decision (user agreed): no changes to CLAUDE.md, conventions or scripts;
 the P2 re-evaluation item is closed. Sizes today: TODO 908 words,
 project-log ~7,100 (bounded reading keeps startup cost flat).
+
+## 2026-12-06 -- First phone test: fixes, writing in quizzes and reviews, ready-made decks
+
+User tried the app on their Android phone (2026-12-03) and reported seven
+things, plus asked for writing inside quizzes. Asked first: how to make the
+topic and Pokémon decks given content.md's rule that decks Claude picks are
+learner content and never bundled. User chose "both": dictionary-rule decks
+ship with the dictionary data, hand-picked ones go to their own profile; and
+for Pokémon: game words, Gen 1 names, move and type names.
+
+Fixes from the phone test:
+- **Answer sounds** (`src/ui/sounds.ts`): chime for right, soft low tone
+  for wrong, fanfare at the end of a quiz, review session or clean written
+  character. Made with Web Audio on the device (no sound files, nothing
+  copied); Settings → Sounds (`display.sounds`, absent = on).
+- **"Slower" sounded the same**: rate 0.6 → 0.5 (`slowRate`). A single kana
+  is one short syllable, so the difference may still be small; to recheck
+  on the phone.
+- **Kana stats colours**: tiles were coloured only after 3 answers, so 100%
+  on one answer stayed grey. Now coloured from the first answer by the share
+  right in the last 10: 80%+ green, 50-79% yellow, under 50% red; the
+  legend shows the ranges; "(few answers yet)" in the label.
+- **File picker overflowed its panel** on Android Chrome: width 100%.
+- **Writing looked wrong (い too far apart, く too wide)**: an accepted
+  stroke was replaced by KanjiVG's model stroke, so the learner saw
+  KanjiVG's reference style, not their own writing. Now their own ink stays;
+  when the character is done, the model is drawn thin on top for comparison.
+  KanjiVG data itself is unchanged (open data, never edited).
+- **Back to Home after leaving the browser**: Android Chrome reloads tabs
+  it put to sleep. The open screen, back path and search text are kept in
+  sessionStorage and restored (`src/App.tsx`); progress inside a quiz or
+  writing session is not.
+
+Writing in quizzes:
+- Kana quiz question type "See romaji, write kana" (`writeKana`): drawn on
+  the writing pad (a stroke shown after 2 misses); right when every stroke
+  was right first time. Single characters only (no きゃ); same "no second
+  right answer" rule as romaji → kana; falls back to pick-the-kana when a
+  character has no stroke data. Tests extended (exhaustive options test,
+  askable rules).
+- Deck answer modes "Write it" and "Mixed": a "say it in Japanese" card is
+  answered by writing the word character by character (`WriteAnswer`);
+  ー and punctuation are filled in. Graded by strokes, not time: clean =
+  Good, misses = Hard, a hint needed = Again (`writtenGrade`). Mixed gives
+  each card choice, typing or (about a third of writable cards) writing.
+
+Ready-made decks:
+- **Deck pack format** (`src/domain/deckPack.ts`): one JSON file per deck;
+  `parseDeckPack` refuses packs without a selection rule (open data) or a
+  maker (made on request), and cards with a field whose source isn't
+  recorded. `addDeckPack` adds a pack once (`deck.fromPack.id`).
+- **From the dictionary** (`npm run decks:build`, part of data:build;
+  `public/dict/starter-decks.json`): most common words (200), common verbs
+  (150), い-adjectives (100), な-adjectives (100), all chosen by word class
+  + JMdict frequency only. JMdict's field tags were tried for topics and
+  rejected: "food" includes 白 and 爆弾 (one sense is a food term).
+- **Made for the user** (git-ignored `personal/decks/` → `npm run
+  my-decks:build` → `personal/out/`, served only by the dev server at
+  /my-decks/, never in a build): Food and drink, Jobs, Describing things,
+  Animals, Family, Body, Colours, Places, Weather (JMdict words by
+  reference, so meanings come from the dictionary); Pokémon game words
+  (62; 素早さ isn't in JMdict, left out) and types (15) as JMdict words;
+  Pokémon moves (60) and Gen 1 names (151) as own cards, every field
+  recorded as AI-written, deck labelled to be checked. Every matched word's
+  first meaning was checked by eye.
+- **Usual spelling**: words JMdict tags "usually written using kana alone"
+  (uk) now show in kana on cards and search results (コーヒー, not 珈琲).
+Verified: `npm test` 256/256, typecheck and build clean. In Chrome: screen
+kept after reload, file picker inside its panel, own strokes kept with the
+model on top, kana quiz writing question answered and marked right, ready
+decks listed (13 personal + 4 dictionary), Pokémon names deck added and a
+production card asked as writing (スピアー); /my-decks/ refuses paths
+outside its folder; no console errors; test databases deleted. Not yet on
+the phone. Found: adding a deck makes every card due at once (the names
+deck alone is 302 review cards); a daily limit for new cards is the next
+item. Multiple choice rarely came up in "Mixed" for own cards (typing was
+used instead); not investigated yet.

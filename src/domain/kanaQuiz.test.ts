@@ -96,6 +96,8 @@ describe('no second correct answer', () => {
     kanaToRomaji: (q, o) => q.accepted.includes(o.romaji),
     romajiToKana: (q, o) => o.accepted.includes(q.romaji),
     listening: (q, o) => o.accepted.some((s) => q.accepted.includes(s)),
+    // Fallback options when stroke data is missing: same rule as romaji → kana.
+    writeKana: (q, o) => o.accepted.includes(q.romaji),
   }
   it.each(Object.keys(rightAnswer) as (keyof typeof rightAnswer)[])(
     '%s: exactly one right option, four distinct options',
@@ -114,6 +116,15 @@ describe('no second correct answer', () => {
       }
     },
   )
+})
+
+describe('writing questions', () => {
+  it('ask single characters only, and never a duplicate-sound kana second', () => {
+    const asked = allKana.filter((k) => isAskable('writeKana', k))
+    expect(asked.some((k) => k.hiragana === 'か')).toBe(true)
+    expect(asked.some((k) => k.hiragana === 'きゃ')).toBe(false)
+    expect(asked.some((k) => k.hiragana === 'ぢ')).toBe(false) // "ji" means じ
+  })
 })
 
 describe('distractors', () => {

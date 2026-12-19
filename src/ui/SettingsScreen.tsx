@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Learner, LearnFont, MotionSetting, SchedulingChoice, ThemeSetting } from '../domain/types'
 import { BackupScreen } from './BackupScreen'
 import { defaultLearnFont, learnFonts, loadAllLearnFonts } from './fonts'
+import { playCue } from './sounds'
 import { SourcesPanel } from './SourcesPanel'
 
 type Props = {
@@ -60,6 +61,28 @@ export const SettingsScreen = ({ learner, onDisplayChange, onImported, onSchedul
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="panel">
+        <h3>Sounds</h3>
+        <div className="segmented" role="group" aria-label="Sounds">
+          {([true, false] as const).map((on) => (
+            <button
+              key={String(on)}
+              aria-pressed={(learner.display.sounds !== false) === on}
+              onClick={() => {
+                onDisplayChange({ sounds: on })
+                if (on) playCue('correct')
+              }}
+            >
+              {on ? 'On' : 'Off'}
+            </button>
+          ))}
+        </div>
+        <p className="muted small-print">
+          A chime for right answers, a soft low tone for wrong ones and a short fanfare when a quiz or review ends.
+          Made on the device; follows your phone’s volume.
+        </p>
       </div>
 
       <div className="panel">

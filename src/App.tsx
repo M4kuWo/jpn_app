@@ -16,6 +16,7 @@ import { StudyScreen } from './ui/StudyScreen'
 import { activateScheduler, appDb, ensureLocalLearner, localLearnerId } from './ui/appDb'
 import { loadDictionaryState } from './ui/dictionary'
 import { defaultLearnFont, loadLearnFont } from './ui/fonts'
+import { setSoundsEnabled } from './ui/sounds'
 
 type Screen =
   | { name: 'home' }
@@ -30,6 +31,35 @@ type Screen =
   | { name: 'deck'; deckId: string }
   | { name: 'review'; deck?: Deck }
   | { name: 'settings' }
+
+// Where the learner was, kept for this browser tab. Android Chrome reloads a
+// tab it put to sleep in the background; without this the app reopened on
+// Home every time (found on the phone, 2026-12-06). Progress inside a quiz or
+// writing session is not kept, only which screen was open.
+type Place = { screen: Screen; backStack: Screen[]; query: string }
+const placeKey = 'jpn-app:place'
+const screenNames: Screen['name'][] = ['home', 'kana', 'search', 'reader', 'writing', 'drills', 'entry', 'kanji', 'study', 'deck', 'review', 'settings']
+const isScreen = (s: unknown): s is Screen => screenNames.includes((s as Screen | undefined)?.name as Screen['name'])
+let restoredPlace: Place | null | undefined
+const restored = (): Place | null => {
+  if (restoredPlace === undefined) {
+    try {
+      const raw = sessionStorage.getItem(placeKey)
+      const place = raw ? (JSON.parse(raw) as Place) : null
+      restoredPlace = place && isScreen(place.screen) && Array.isArray(place.backStack) && place.backStack.every(isScreen) ? place : null
+    } catch {
+      restoredPlace = null
+    }
+  }
+  return restoredPlace
+}
+const remember = (place: Place) => {
+  try {
+    sessionStorage.setItem(placeKey, JSON.stringify(place))
+  } catch {
+    // Storage blocked or full: the app still works, it just reopens on Home.
+  }
+}
 
 // Identifies what is on screen, so opening another word or deck counts as a new screen.
 const screenKey = (s: Screen) =>
@@ -53,6 +83,7 @@ const applyDisplay = (display: Learner['display']) => {
   else root.dataset.theme = theme
   const font = display.learnFont ?? defaultLearnFont
   root.dataset.learnFont = font
+  setSoundsEnabled(display.sounds !== false)
   if (display.motion === 'reduced') root.dataset.motion = 'reduced'
   else delete root.dataset.motion
   void loadLearnFont(font)
@@ -61,10 +92,10 @@ const applyDisplay = (display: Learner['display']) => {
 export const App = () => {
   const [learner, setLearner] = useState<Learner | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [screen, setScreen] = useState<Screen>({ name: 'home' })
-  const [backStack, setBackStack] = useState<Screen[]>([])
+  const [screen, setScreen] = useState<Screen>(() => restored()?.screen ?? { name: 'home' })
+  const [backStack, setBackStack] = useState<Screen[]>(() => restored()?.backStack ?? [])
   // Kept here so going back to search keeps what you typed.
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(() => restored()?.query ?? '')
   const [dueCount, setDueCount] = useState(0)
 
   const refreshDueCount = useCallback(async () => {
@@ -92,6 +123,10 @@ export const App = () => {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [screen])
+
+  useEffect(() => {
+    remember({ screen, backStack, query })
+  }, [screen, backStack, query])
 
   const changeDisplay = async (change: Partial<Learner['display']>) => {
     if (!learner) return

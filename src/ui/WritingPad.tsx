@@ -45,6 +45,11 @@ export const WritingPad = ({
   const [index, setIndex] = useState(0)
   const [misses, setMisses] = useState<number[]>(() => paths.map(() => 0))
   const [feedback, setFeedback] = useState<{ text: string; ok: boolean } | null>(null)
+  // The learner's own accepted strokes, kept as drawn. (Until 2026-12-06 an
+  // accepted stroke was replaced by the KanjiVG model stroke, which looked
+  // like a wrong い or く to the learner: KanjiVG's shapes are a reference
+  // style, not their handwriting.)
+  const [ink, setInk] = useState<Point[][]>([])
   const svgRef = useRef<SVGSVGElement>(null)
   const liveRef = useRef<SVGPolylineElement>(null)
   const drawing = useRef<{ id: number; points: Point[] } | null>(null)
@@ -109,6 +114,7 @@ export const WritingPad = ({
     if (cancelled || d.points.length < 2) return
     const result = judgeStroke(d.points, expected, index)
     if (result.ok) {
+      setInk((strokes) => [...strokes, d.points])
       setFeedback({ text: `Stroke ${index + 1} ✓`, ok: true })
       setIndex((i) => i + 1)
     } else {
@@ -132,8 +138,10 @@ export const WritingPad = ({
       >
         <BoxGrid />
         {mode === 'trace' && paths.map((d, i) => (i >= index ? <path key={`g${i}`} d={d} className="stroke ghost" /> : null))}
-        {paths.slice(0, index).map((d, i) => (
-          <path key={i} d={d} className="stroke written" />
+        {/* When finished, the model sits under the learner's ink for comparison. */}
+        {done && paths.map((d, i) => <path key={`m${i}`} d={d} className="stroke model" />)}
+        {ink.map((points, i) => (
+          <polyline key={i} points={points.map((p) => p.join(',')).join(' ')} className="stroke written" />
         ))}
         {showHint && <path key={`hint-${index}-${missesHere}`} d={paths[index]} pathLength={1} className="stroke hint" />}
         <polyline ref={liveRef} className="stroke live" points="" />
@@ -142,6 +150,7 @@ export const WritingPad = ({
         {feedback ? (feedback.ok ? '✓ ' : '✕ ') + feedback.text.replace(/ ✓$/, '') : `Draw stroke 1 of ${paths.length}.`}
         {!done && feedback?.ok && ` Next: stroke ${index + 1} of ${paths.length}.`}
       </p>
+      {done && <p className="muted small-print center-text">Your strokes in white; the thin coloured lines are the KanjiVG model.</p>}
     </div>
   )
 }

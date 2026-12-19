@@ -28,6 +28,7 @@ export const questionTypeLabels: Record<KanaQuestionType, string> = {
   romajiToKana: 'See romaji, pick kana',
   typeRomaji: 'See kana, type romaji',
   listening: 'Hear it, pick kana',
+  writeKana: 'See romaji, write kana',
 }
 
 export const itemsFor = (setup: Pick<QuizSetup, 'script' | 'rows'>): QuizItem[] => {

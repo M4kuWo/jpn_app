@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { autoGrade, autoMode, buildChoices, canAutoGrade, pickedFacts } from '../domain/answers'
+import { autoGrade, autoMode, buildChoices, canAutoGrade, pickedFacts, writableChars, writtenGrade } from '../domain/answers'
 import { answerFields, deckFilter, promptFor, type StudyField, type StudyItem } from '../domain/decks'
 import type { Deck, Grade, ReviewState } from '../domain/types'
 import { loadDueReviews, recordReview } from '../storage/learnerStore'
@@ -8,9 +8,11 @@ import { type AnswerResult, ChoiceOptions, TypedAnswer } from './AutoAnswer'
 import { gatherCandidates } from './choiceCandidates'
 import { ContextReminder } from './ContextSentences'
 import { formatInterval } from './format'
-import { canSpeak, hasJapaneseVoice, speakJapanese } from './speech'
+import { canSpeak, hasJapaneseVoice, slowRate, speakJapanese } from './speech'
 import { loadStudyItems } from './studyItems'
 import { EmptyState } from './EmptyState'
+import { playAnswer, playCue } from './sounds'
+import { WriteAnswer } from './WriteAnswer'
 
 const grades: { grade: Grade; label: string; key: string }[] = [
   { grade: 'again', label: 'Again', key: '1' },
@@ -39,13 +41,18 @@ const AudioButtons = ({ text }: { text: string }) => {
   return (
     <div className="row center">
       <button onClick={() => speakJapanese(text)}>▶ Play</button>
-      <button className="secondary" onClick={() => speakJapanese(text, 0.6)}>▶ Slower</button>
+      <button className="secondary" onClick={() => speakJapanese(text, slowRate)}>▶ Slower</button>
       <span className="chip">Synthetic voice · unreviewed</span>
     </div>
   )
 }
 
-type Mode = 'flip' | 'choice' | 'typed'
+type Mode = 'flip' | 'choice' | 'typed' | 'write'
+
+// A "say it in Japanese" card can be written when its Japanese has at least
+// one kana or kanji.
+const canWrite = (item: StudyItem, skill: ReviewState['skill']) =>
+  skill === 'production' && !!item.japanese && writableChars(item.japanese).length > 0
 
 // How this card is answered: the deck's answer mode when the card can be
 // auto-graded for this skill, otherwise flip and grade yourself.
@@ -57,12 +64,23 @@ const chooseMode = async (
 ): Promise<{ mode: Mode; options: StudyItem[] | null }> => {
   const setting = deck?.answerMode ?? 'flip'
   if (setting === 'flip' || !canAutoGrade(item, card.skill)) return { mode: 'flip', options: null }
-  const wanted = setting === 'auto' ? autoMode(card.schedulerData) : setting
+  if ((setting === 'write' || setting === 'mixed') && canWrite(item, card.skill)) {
+    // mixed: writing for about a third of the cards that can be written.
+    if (setting === 'write' || Math.random() < 1 / 3) return { mode: 'write', options: null }
+  }
+  const wanted =
+    setting === 'auto'
+      ? autoMode(card.schedulerData)
+      : setting === 'mixed'
+        ? Math.random() < 0.5 ? 'choice' : 'typed'
+        : setting === 'write'
+          ? 'typed' // cards that can't be written are typed
+          : setting
   if (wanted === 'typed') return { mode: 'typed', options: null }
   const options = buildChoices(item, card.skill, await gatherCandidates(item, deckItems), Math.random)
   if (options) return { mode: 'choice', options }
   // Not enough safe options (e.g. a small deck of own cards).
-  return setting === 'auto' ? { mode: 'typed', options: null } : { mode: 'flip', options: null }
+  return setting === 'choice' ? { mode: 'flip', options: null } : { mode: 'typed', options: null }
 }
 
 // `deck` limits the session to one deck's items (a filter on the one queue)
@@ -87,6 +105,10 @@ export const ReviewScreen = ({
   const [voiceMissing, setVoiceMissing] = useState(false)
   const [mode, setMode] = useState<{ mode: Mode; options: StudyItem[] | null } | null>(null)
   const [result, setResult] = useState<AnswerResult | null>(null)
+  const answered = (r: AnswerResult) => {
+    playAnswer(r.correct)
+    setResult(r)
+  }
   const [gradeMyself, setGradeMyself] = useState(false)
   const feedbackRef = useRef<HTMLDivElement>(null)
 
@@ -164,7 +186,13 @@ export const ReviewScreen = ({
   }, [result])
 
   const autoMode_ = mode?.mode === 'choice' || mode?.mode === 'typed' ? mode.mode : null
-  const suggested: Grade | null = result && autoMode_ ? autoGrade(result.correct, result.ms, autoMode_) : null
+  const suggested: Grade | null = !result
+    ? null
+    : result.wrote
+      ? writtenGrade(result.wrote)
+      : autoMode_
+        ? autoGrade(result.correct, result.ms, autoMode_)
+        : null
   const showAnswer = revealed || result !== null
 
   // Keys: flip cards: Space/Enter reveals, 1-4 grades. Auto-graded: Enter
@@ -195,6 +223,12 @@ export const ReviewScreen = ({
       {deck && <span className="muted">{deck.name}</span>}
     </div>
   )
+
+  // A short fanfare when a session with at least one card ends.
+  const finished = queue !== null && !card && doneCount > 0
+  useEffect(() => {
+    if (finished) playCue('complete')
+  }, [finished])
 
   if (!queue) return <p className="muted">Loading reviews…</p>
 
@@ -264,15 +298,23 @@ export const ReviewScreen = ({
 
       {mode === null && <p className="muted">Preparing…</p>}
       {mode?.mode === 'choice' && mode.options && (
-        <ChoiceOptions item={item} skill={card.skill} options={mode.options} result={result} onAnswer={setResult} />
+        <ChoiceOptions item={item} skill={card.skill} options={mode.options} result={result} onAnswer={answered} />
       )}
-      {mode?.mode === 'typed' && <TypedAnswer item={item} skill={card.skill} result={result} onAnswer={setResult} />}
+      {mode?.mode === 'write' && item.japanese && !result && (
+        <WriteAnswer
+          key={card.itemId + card.skill}
+          text={item.japanese}
+          onDone={(w) => answered({ correct: w.hinted === 0, ms: w.ms, wrote: w })}
+        />
+      )}
+      {mode?.mode === 'typed' && <TypedAnswer item={item} skill={card.skill} result={result} onAnswer={answered} />}
 
       {result && suggested && (
         <div ref={feedbackRef} className={`panel feedback ${result.correct ? 'correct' : 'wrong'}`} role="status">
           <p>
             <strong>{result.correct ? '✓ Right' : '✕ Not quite'}</strong>
-            {result.correct && suggested === 'hard' && ' (took a while, so graded Hard)'}
+            {result.correct && suggested === 'hard' && (result.wrote ? ' (some strokes missed, so graded Hard)' : ' (took a while, so graded Hard)')}
+            {result.wrote && !result.correct && ' (a stroke had to be shown)'}
           </p>
           {result.picked && !result.correct && (
             <p>
